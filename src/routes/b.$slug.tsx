@@ -6,6 +6,8 @@ import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
+import { TagChips } from "@/components/TagChips";
+import { embeddedTags, TAG_COLUMNS, type Tag } from "@/lib/tags";
 
 type Building = {
   id: string;
@@ -44,19 +46,23 @@ function pick(
 
 type Img = { id: string; image_url: string; caption: string | null; caption_en: string | null; caption_fr: string | null };
 
-async function loadBuilding(slug: string): Promise<{ building: Building; images: Img[] }> {
+async function loadBuilding(slug: string): Promise<{ building: Building; images: Img[]; tags: Tag[] }> {
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      "id, slug, name, name_en, name_fr, address, address_en, address_fr, year_built, architect, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order)",
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, year_built, architect, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order), building_tags(tags(${TAG_COLUMNS}))` as const,
     )
     .eq("slug", slug)
     .order("sort_order", { referencedTable: "building_images" })
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw notFound();
-  const { building_images, ...building } = data;
-  return { building: building as Building, images: (building_images ?? []) as Img[] };
+  const { building_images, building_tags, ...building } = data;
+  return {
+    building: building as Building,
+    images: (building_images ?? []) as Img[],
+    tags: embeddedTags(building_tags),
+  };
 }
 
 export const Route = createFileRoute("/b/$slug")({
@@ -119,7 +125,7 @@ function ErrorView({ error }: { error: Error }) {
 }
 
 function BuildingPage() {
-  const { building, images } = Route.useLoaderData();
+  const { building, images, tags } = Route.useLoaderData();
   const [lightbox, setLightbox] = useState<string | null>(null);
   const { t, lang } = useI18n();
 
@@ -192,6 +198,8 @@ function BuildingPage() {
       )}
 
       <article className="mx-auto max-w-2xl px-4 py-10 sm:py-12">
+        <TagChips tags={tags} className="mb-4" />
+
         {(building.year_built || building.architect) && (
           <div className="flex flex-wrap gap-2 mb-8">
             {building.year_built && (

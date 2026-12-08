@@ -1,11 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { embeddedTagNames } from "./tag-helpers";
 
 export default defineTool({
   name: "get_building",
   title: "Detalii clădire",
-  description: "Returnează detalii complete despre o clădire (după slug) inclusiv galeria de imagini.",
+  description: "Returnează detalii complete despre o clădire (după slug) inclusiv galeria de imagini și etichetele.",
   inputSchema: {
     slug: z.string().min(1).describe("Slug-ul clădirii, ex: 'casa-batllo'."),
   },
@@ -21,7 +22,7 @@ export default defineTool({
     );
     const { data: building, error } = await supabase
       .from("buildings")
-      .select("*")
+      .select("*, building_tags(tags(name))")
       .eq("slug", slug)
       .maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -31,7 +32,8 @@ export default defineTool({
       .select("id, url, caption, position")
       .eq("building_id", building.id)
       .order("position");
-    const result = { ...building, images: images ?? [] };
+    const { building_tags, ...fields } = building;
+    const result = { ...fields, tags: embeddedTagNames(building_tags), images: images ?? [] };
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       structuredContent: result,

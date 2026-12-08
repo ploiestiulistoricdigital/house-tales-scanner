@@ -130,6 +130,36 @@ export type Database = {
           },
         ]
       }
+      building_tags: {
+        Row: {
+          building_id: string
+          tag_id: string
+        }
+        Insert: {
+          building_id: string
+          tag_id: string
+        }
+        Update: {
+          building_id?: string
+          tag_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "building_tags_building_id_fkey"
+            columns: ["building_id"]
+            isOneToOne: false
+            referencedRelation: "buildings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "building_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       buildings: {
         Row: {
           address: string | null
@@ -428,6 +458,30 @@ export type Database = {
         }
         Relationships: []
       }
+      tags: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          name_en: string | null
+          name_fr: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          name_en?: string | null
+          name_fr?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          name_en?: string | null
+          name_fr?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -457,6 +511,10 @@ export type Database = {
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      set_building_tags: {
+        Args: { p_building_id: string; p_tag_ids: string[] }
+        Returns: undefined
       }
     }
     Enums: {

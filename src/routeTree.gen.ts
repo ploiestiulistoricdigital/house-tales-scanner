@@ -28,6 +28,7 @@ import { Route as BSlugRouteImport } from './routes/b.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as AuthenticatedAdminTagsRouteImport } from './routes/_authenticated/admin_.tags'
 import { Route as AuthenticatedAdminIstoriaPloiestiuluiRouteImport } from './routes/_authenticated/admin_.istoria-ploiestiului'
 import { Route as AuthenticatedAdminHeritageRouteImport } from './routes/_authenticated/admin_.heritage'
 import { Route as AuthenticatedAdminDespreProiectRouteImport } from './routes/_authenticated/admin_.despre-proiect'
@@ -141,6 +142,11 @@ const Char91DotmcpChar93ListToolsRoute =
     path: '/.mcp/list-tools',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedAdminTagsRoute = AuthenticatedAdminTagsRouteImport.update({
+  id: '/admin_/tags',
+  path: '/admin/tags',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminIstoriaPloiestiuluiRoute =
   AuthenticatedAdminIstoriaPloiestiuluiRouteImport.update({
     id: '/admin_/istoria-ploiestiului',
@@ -262,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/admin/despre-proiect': typeof AuthenticatedAdminDespreProiectRoute
   '/admin/heritage': typeof AuthenticatedAdminHeritageRoute
   '/admin/istoria-ploiestiului': typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
+  '/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/admin/antiteza/new': typeof AuthenticatedAdminAntitezaNewRoute
   '/admin/buildings/new': typeof AuthenticatedAdminBuildingsNewRoute
   '/admin/heritage/new': typeof AuthenticatedAdminHeritageNewRoute
@@ -298,6 +305,7 @@ export interface FileRoutesByTo {
   '/admin/despre-proiect': typeof AuthenticatedAdminDespreProiectRoute
   '/admin/heritage': typeof AuthenticatedAdminHeritageRoute
   '/admin/istoria-ploiestiului': typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
+  '/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/admin/antiteza/new': typeof AuthenticatedAdminAntitezaNewRoute
   '/admin/buildings/new': typeof AuthenticatedAdminBuildingsNewRoute
   '/admin/heritage/new': typeof AuthenticatedAdminHeritageNewRoute
@@ -336,6 +344,7 @@ export interface FileRoutesById {
   '/_authenticated/admin_/despre-proiect': typeof AuthenticatedAdminDespreProiectRoute
   '/_authenticated/admin_/heritage': typeof AuthenticatedAdminHeritageRoute
   '/_authenticated/admin_/istoria-ploiestiului': typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
+  '/_authenticated/admin_/tags': typeof AuthenticatedAdminTagsRoute
   '/_authenticated/admin_/antiteza_/new': typeof AuthenticatedAdminAntitezaNewRoute
   '/_authenticated/admin_/buildings/new': typeof AuthenticatedAdminBuildingsNewRoute
   '/_authenticated/admin_/heritage_/new': typeof AuthenticatedAdminHeritageNewRoute
@@ -374,6 +383,7 @@ export interface FileRouteTypes {
     | '/admin/despre-proiect'
     | '/admin/heritage'
     | '/admin/istoria-ploiestiului'
+    | '/admin/tags'
     | '/admin/antiteza/new'
     | '/admin/buildings/new'
     | '/admin/heritage/new'
@@ -410,6 +420,7 @@ export interface FileRouteTypes {
     | '/admin/despre-proiect'
     | '/admin/heritage'
     | '/admin/istoria-ploiestiului'
+    | '/admin/tags'
     | '/admin/antiteza/new'
     | '/admin/buildings/new'
     | '/admin/heritage/new'
@@ -447,6 +458,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin_/despre-proiect'
     | '/_authenticated/admin_/heritage'
     | '/_authenticated/admin_/istoria-ploiestiului'
+    | '/_authenticated/admin_/tags'
     | '/_authenticated/admin_/antiteza_/new'
     | '/_authenticated/admin_/buildings/new'
     | '/_authenticated/admin_/heritage_/new'
@@ -617,6 +629,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/tags': {
+      id: '/_authenticated/admin_/tags'
+      path: '/admin/tags'
+      fullPath: '/admin/tags'
+      preLoaderRoute: typeof AuthenticatedAdminTagsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/istoria-ploiestiului': {
       id: '/_authenticated/admin_/istoria-ploiestiului'
       path: '/admin/istoria-ploiestiului'
@@ -738,6 +757,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminDespreProiectRoute: typeof AuthenticatedAdminDespreProiectRoute
   AuthenticatedAdminHeritageRoute: typeof AuthenticatedAdminHeritageRoute
   AuthenticatedAdminIstoriaPloiestiuluiRoute: typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
+  AuthenticatedAdminTagsRoute: typeof AuthenticatedAdminTagsRoute
   AuthenticatedAdminAntitezaNewRoute: typeof AuthenticatedAdminAntitezaNewRoute
   AuthenticatedAdminBuildingsNewRoute: typeof AuthenticatedAdminBuildingsNewRoute
   AuthenticatedAdminHeritageNewRoute: typeof AuthenticatedAdminHeritageNewRoute
@@ -757,6 +777,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminHeritageRoute: AuthenticatedAdminHeritageRoute,
   AuthenticatedAdminIstoriaPloiestiuluiRoute:
     AuthenticatedAdminIstoriaPloiestiuluiRoute,
+  AuthenticatedAdminTagsRoute: AuthenticatedAdminTagsRoute,
   AuthenticatedAdminAntitezaNewRoute: AuthenticatedAdminAntitezaNewRoute,
   AuthenticatedAdminBuildingsNewRoute: AuthenticatedAdminBuildingsNewRoute,
   AuthenticatedAdminHeritageNewRoute: AuthenticatedAdminHeritageNewRoute,

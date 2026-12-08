@@ -35,6 +35,7 @@ export function NewBuildingPage() {
           history_en: v.history_en || null,
           history_fr: v.history_fr || null,
           cover_image_url: v.cover_image_url || null,
+          tag_ids: v.tag_ids,
         },
       });
       navigate({ to: "/admin/buildings/$id/edit", params: { id: row.id } });
@@ -75,6 +76,7 @@ export function NewBuildingPage() {
             history_en: "",
             history_fr: "",
             cover_image_url: "",
+            tag_ids: [],
           }}
           submitLabel={t("form.create")}
           onSubmit={onSubmit}

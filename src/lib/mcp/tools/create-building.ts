@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { safeImageUrl } from "./validation";
+import { findTagIds, tagsInput } from "./tag-helpers";
 
 export default defineTool({
   name: "create_building",
@@ -16,9 +17,10 @@ export default defineTool({
     year_built: z.string().max(50).optional(),
     architect: z.string().max(200).optional(),
     cover_image_url: safeImageUrl.optional(),
+    tags: tagsInput,
   },
   annotations: { readOnlyHint: false, destructiveHint: false },
-  handler: async (input, ctx) => {
+  handler: async ({ tags, ...input }, ctx) => {
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Neautentificat." }], isError: true };
     }
@@ -39,9 +41,23 @@ export default defineTool({
     if (roleError) return { content: [{ type: "text", text: roleError.message }], isError: true };
     if (!isAdmin) return { content: [{ type: "text", text: "Necesită rol de administrator." }], isError: true };
 
+    // Resolve before writing, so an unknown tag creates nothing.
+    const found = await findTagIds(supabase, tags);
+    if ("error" in found) return { content: [{ type: "text", text: found.error }], isError: true };
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin.from("buildings").insert(input).select().single();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (found.ids) {
+      const { error: tagError } = await supabaseAdmin.rpc("set_building_tags", {
+        p_building_id: data.id,
+        p_tag_ids: found.ids,
+      });
+      if (tagError) {
+        const text = `Clădirea a fost creată (id: ${data.id}), dar etichetele nu au fost salvate: ${tagError.message}`;
+        return { content: [{ type: "text", text }], isError: true };
+      }
+    }
     return {
       content: [{ type: "text", text: `Clădirea "${data.name}" a fost creată (id: ${data.id}).` }],
       structuredContent: { building: data },

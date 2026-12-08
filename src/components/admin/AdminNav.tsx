@@ -28,6 +28,9 @@ export function AdminNav() {
         </Link>
         <nav className="flex flex-wrap items-center gap-2">
           <LanguageSwitcher />
+          <Link to="/admin/tags" className={linkCls} activeProps={activeCls}>
+            {t("tags.admin.title")}
+          </Link>
           <Link to="/admin/heritage" className={linkCls} activeProps={activeCls}>
             {t("heritageItems.admin.title")}
           </Link>

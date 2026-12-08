@@ -23,6 +23,8 @@ const buildingInput = z.object({
   history_en: z.string().max(50000).optional().nullable(),
   history_fr: z.string().max(50000).optional().nullable(),
   cover_image_url: z.string().url().max(2000).optional().nullable().or(z.literal("")),
+  // Omitted leaves the tags as they are; an empty list removes them all.
+  tag_ids: z.array(z.string().uuid()).max(100).optional(),
 });
 
 function sanitizeHistory<T extends { history?: string | null; history_en?: string | null; history_fr?: string | null }>(
@@ -49,6 +51,13 @@ async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: st
 }
 
 
+async function setBuildingTags(buildingId: string, tagIds: string[] | undefined) {
+  if (!tagIds) return;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.rpc("set_building_tags", { p_building_id: buildingId, p_tag_ids: tagIds });
+  if (error) throw new Error(error.message);
+}
+
 function qrUrlFor(slug: string) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&format=png&data=${encodeURIComponent(
     `${PUBLIC_SITE_URL}/b/${slug}`,
@@ -63,10 +72,11 @@ export const createBuilding = createServerFn({ method: "POST" })
     await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
+    const { tag_ids, ...fields } = data;
     const payload = {
-      ...sanitizeHistory(data, sanitizeRichText),
-      cover_image_url: data.cover_image_url || null,
-      qr_code_url: qrUrlFor(data.slug),
+      ...sanitizeHistory(fields, sanitizeRichText),
+      cover_image_url: fields.cover_image_url || null,
+      qr_code_url: qrUrlFor(fields.slug),
     };
     const { data: row, error } = await supabaseAdmin
       .from("buildings")
@@ -74,6 +84,7 @@ export const createBuilding = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await setBuildingTags(row.id, tag_ids);
     return row;
   });
 
@@ -87,7 +98,7 @@ export const updateBuilding = createServerFn({ method: "POST" })
     await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
-    const { id, ...rest } = data;
+    const { id, tag_ids, ...rest } = data;
     const payload = {
       ...sanitizeHistory(rest, sanitizeRichText),
       cover_image_url: rest.cover_image_url || null,
@@ -100,6 +111,7 @@ export const updateBuilding = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await setBuildingTags(id, tag_ids);
     return row;
   });
 
