@@ -27,6 +27,10 @@ _Avoid_: Category (that belongs to heritage items), type, label
 All the Buildings that carry one Tag, shown together on a map. It has no visiting order.
 _Avoid_: Route, tour, itinerary
 
+**Personality** (Personalitate):
+A person connected to Ploiești who has their own page in the catalog. One Personality is one person, never a family, a group or an event.
+_Avoid_: Heritage item, story
+
 **Casă istorică**:
 A Tag for an old house with a story, whether or not it is officially listed.
 _Avoid_: Clădire istorică
