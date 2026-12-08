@@ -31,7 +31,8 @@ export function CookieConsentBanner() {
     <div
       role="dialog"
       aria-label={t("cookieBanner.title")}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border/70 bg-background/95 backdrop-blur px-4 py-4 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+      // Sticky, not fixed: at the end of a page it sits below the footer instead of over it.
+      className="sticky bottom-0 z-50 border-t border-border/70 bg-background/95 backdrop-blur px-4 py-4 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
     >
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 sm:flex-row sm:justify-between">
         <p className="text-sm text-foreground/85 text-center sm:text-left">
