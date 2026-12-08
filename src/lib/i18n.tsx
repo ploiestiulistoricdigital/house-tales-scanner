@@ -67,6 +67,9 @@ const RO: Dict = {
   // Building page
   "building.chronicle": "Cronica clădirii",
   "building.viewOnMap": "Vezi pe hartă",
+  "map.title": "Hartă",
+  "map.notice": "Harta este furnizată de Google, care poate folosi cookie-uri.",
+  "map.openInGoogle": "Deschide în Google Maps",
   "building.gallery": "Galerie",
   "building.image.one": "imagine",
   "building.image.many": "imagini",
@@ -245,10 +248,12 @@ const RO: Dict = {
 
   // Cookie policy
   "cookiePolicy.title": "Politica de cookie-uri",
-  "cookiePolicy.updated": "Ultima actualizare: 3 septembrie 2026",
+  "cookiePolicy.updated": "Ultima actualizare: 8 decembrie 2026",
   "cookiePolicy.intro": "Acest site folosește cookie-uri de analiză (Google Analytics) doar cu acordul tău. Mai jos explicăm exact ce date stochează browserul tău atunci când vizitezi acest site și de ce.",
   "cookiePolicy.analytics.title": "Cookie-uri de analiză (Google Analytics)",
   "cookiePolicy.analytics.body": "Folosim Google Analytics pentru a înțelege cum este folosit site-ul (de exemplu, ce pagini sunt vizitate). Aceste cookie-uri sunt încărcate doar dacă apeși „Accept” în bannerul de consimțământ afișat la prima vizită; dacă apeși „Refuz” sau ignori bannerul, nu se încarcă niciun cookie de analiză. Poți afla mai multe despre modul în care Google prelucrează aceste date în politica de confidențialitate Google.",
+  "cookiePolicy.maps.title": "Hărți (Google Maps)",
+  "cookiePolicy.maps.body": "Când apeși pe adresa unei clădiri, afișăm o hartă furnizată de Google. Doar atunci browserul tău se conectează la Google, care primește date precum adresa ta IP și poate seta propriile cookie-uri, conform politicii de confidențialitate Google. Dacă nu deschizi harta, nu se încarcă nimic de la Google Maps.",
   "cookiePolicy.stored.title": "Ce stochează acest site în browserul tău",
   "cookiePolicy.stored.intro": "Pe lângă cookie-urile de analiză de mai sus (dacă le-ai acceptat), site-ul stochează date direct în browserul tău, nu cookie-uri, în trei scopuri:",
   "cookiePolicy.stored.lang.title": "Preferința de limbă",
@@ -438,6 +443,9 @@ const EN: Dict = {
 
   "building.chronicle": "Building chronicle",
   "building.viewOnMap": "View on map",
+  "map.title": "Map",
+  "map.notice": "The map is provided by Google, which may use cookies.",
+  "map.openInGoogle": "Open in Google Maps",
   "building.gallery": "Gallery",
   "building.image.one": "image",
   "building.image.many": "images",
@@ -604,10 +612,12 @@ const EN: Dict = {
 
   // Cookie policy
   "cookiePolicy.title": "Cookie Policy",
-  "cookiePolicy.updated": "Last updated: September 3, 2026",
+  "cookiePolicy.updated": "Last updated: December 8, 2026",
   "cookiePolicy.intro": "This site uses analytics cookies (Google Analytics) only with your consent. Below we explain exactly what your browser stores when you visit this site, and why.",
   "cookiePolicy.analytics.title": "Analytics cookies (Google Analytics)",
   "cookiePolicy.analytics.body": "We use Google Analytics to understand how the site is used (for example, which pages are visited). These cookies are only loaded if you click \"Accept\" on the consent banner shown on your first visit; if you click \"Decline\" or ignore the banner, no analytics cookies are loaded. You can learn more about how Google processes this data in Google's privacy policy.",
+  "cookiePolicy.maps.title": "Maps (Google Maps)",
+  "cookiePolicy.maps.body": "When you tap a building's address, we show a map provided by Google. Only then does your browser connect to Google, which receives data such as your IP address and may set its own cookies, under Google's privacy policy. If you don't open the map, nothing is loaded from Google Maps.",
   "cookiePolicy.stored.title": "What this site stores in your browser",
   "cookiePolicy.stored.intro": "Besides the analytics cookies above (if you accepted them), the site stores data directly in your browser, not cookies, for three purposes:",
   "cookiePolicy.stored.lang.title": "Language preference",
@@ -797,6 +807,9 @@ const FR: Dict = {
 
   "building.chronicle": "Chronique du bâtiment",
   "building.viewOnMap": "Voir sur la carte",
+  "map.title": "Carte",
+  "map.notice": "La carte est fournie par Google, qui peut utiliser des cookies.",
+  "map.openInGoogle": "Ouvrir dans Google Maps",
   "building.gallery": "Galerie",
   "building.image.one": "image",
   "building.image.many": "images",
@@ -963,10 +976,12 @@ const FR: Dict = {
 
   // Cookie policy
   "cookiePolicy.title": "Politique de cookies",
-  "cookiePolicy.updated": "Dernière mise à jour : 3 septembre 2026",
+  "cookiePolicy.updated": "Dernière mise à jour : 8 décembre 2026",
   "cookiePolicy.intro": "Ce site utilise des cookies d'analyse (Google Analytics) uniquement avec votre consentement. Nous expliquons ci-dessous exactement ce que votre navigateur stocke lorsque vous visitez ce site, et pourquoi.",
   "cookiePolicy.analytics.title": "Cookies d'analyse (Google Analytics)",
   "cookiePolicy.analytics.body": "Nous utilisons Google Analytics pour comprendre comment le site est utilisé (par exemple, quelles pages sont visitées). Ces cookies ne sont chargés que si vous cliquez sur « Accepter » dans le bandeau de consentement affiché lors de votre première visite ; si vous cliquez sur « Refuser » ou ignorez le bandeau, aucun cookie d'analyse n'est chargé. Vous pouvez en savoir plus sur la façon dont Google traite ces données dans la politique de confidentialité de Google.",
+  "cookiePolicy.maps.title": "Cartes (Google Maps)",
+  "cookiePolicy.maps.body": "Lorsque vous touchez l'adresse d'un bâtiment, nous affichons une carte fournie par Google. C'est seulement à ce moment que votre navigateur se connecte à Google, qui reçoit des données telles que votre adresse IP et peut déposer ses propres cookies, selon la politique de confidentialité de Google. Si vous n'ouvrez pas la carte, rien n'est chargé depuis Google Maps.",
   "cookiePolicy.stored.title": "Ce que ce site stocke dans votre navigateur",
   "cookiePolicy.stored.intro": "Outre les cookies d'analyse ci-dessus (si vous les avez acceptés), le site stocke des données directement dans votre navigateur, et non des cookies, à trois fins :",
   "cookiePolicy.stored.lang.title": "Préférence de langue",
