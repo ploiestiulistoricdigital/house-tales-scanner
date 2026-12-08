@@ -199,7 +199,7 @@ function BuildingPage() {
           </div>
         </div>
       ) : (
-        <div className="border-b border-border/70 px-4 pt-20 pb-10 sm:pt-24 sm:pb-12 bg-secondary/40">
+        <div className="border-b border-border/70 px-4 pt-32 pb-10 sm:pb-12 xl:pt-24 bg-secondary/40">
           <div className="mx-auto max-w-2xl">
             <h1 className="font-display mt-4 text-3xl sm:text-5xl font-semibold leading-tight">{name}</h1>
             {placeLabel && (
