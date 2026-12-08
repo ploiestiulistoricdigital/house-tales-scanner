@@ -4,6 +4,7 @@ import { z } from "zod";
 import { locationInput, safeImageUrl } from "./validation";
 import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
+import { approximateLocationPatch } from "../../geocode";
 
 export default defineTool({
   name: "update_building",
@@ -48,6 +49,14 @@ export default defineTool({
     if ("error" in found) return { content: [{ type: "text", text: found.error }], isError: true };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (rest.address !== undefined) {
+      const { data: stored } = await supabaseAdmin
+        .from("buildings")
+        .select("address, approximate_location")
+        .eq("id", id)
+        .maybeSingle();
+      Object.assign(updates, await approximateLocationPatch(rest.address, stored));
+    }
     // A tags-only call has no column to update; just check the building exists.
     const query = Object.keys(updates).length
       ? supabaseAdmin.from("buildings").update(updates).eq("id", id).select().single()

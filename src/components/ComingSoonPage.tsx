@@ -5,7 +5,6 @@ import { useI18n } from "@/lib/i18n";
 type ComingSoonTitleKey =
   | "nav.personalitati"
   | "nav.harti"
-  | "nav.trasee"
   | "nav.arhiva"
   | "nav.despreProiect";
 

@@ -265,3 +265,30 @@
     text-indent: 0;
   }
 }
+
+/* Trail map. Unlayered on purpose, to win over Leaflet's own stylesheet. */
+.trail-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  font-weight: 700;
+}
+.trail-marker--approximate {
+  border: 3px dashed var(--primary);
+  background: #fff;
+  color: var(--primary);
+}
+.trail-map .trail-marker {
+  display: flex; /* Leaflet sets markers to block */
+}
+.trail-map.leaflet-container {
+  font-family: inherit;
+}
+.trail-map .leaflet-popup-content a {
+  color: var(--primary);
+}
