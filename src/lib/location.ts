@@ -15,14 +15,27 @@ export function normalizeLocation(input: string): string | null | undefined {
   return `${lat}, ${lng}`;
 }
 
-/** Google Maps at the Location, or else a search for the Romanian Address. */
+/** What to look for on a map: the Location, or else the Romanian Address. */
+function mapsQuery(location: string | null | undefined, address: string | null | undefined): string | null {
+  if (location) return location.replace(/\s/g, "");
+  const text = address?.trim();
+  if (!text) return null;
+  const plain = text.normalize("NFD").replace(/\p{M}/gu, "");
+  return /ploiesti/i.test(plain) ? text : `${text}, Ploiești`;
+}
+
+/** The Google Maps page for the place, to open outside this site. */
 export function mapsUrl(location: string | null | undefined, address: string | null | undefined): string | null {
-  let query = location?.replace(/\s/g, "");
-  if (!query) {
-    const text = address?.trim();
-    if (!text) return null;
-    const plain = text.normalize("NFD").replace(/\p{M}/gu, "");
-    query = /ploiesti/i.test(plain) ? text : `${text}, Ploiești`;
-  }
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  const query = mapsQuery(location, address);
+  return query && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+/** The same place as a map that can be shown inside a page; needs no API key. */
+export function mapsEmbedUrl(
+  location: string | null | undefined,
+  address: string | null | undefined,
+  lang: string,
+): string | null {
+  const query = mapsQuery(location, address);
+  return query && `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=17&hl=${lang}&output=embed`;
 }

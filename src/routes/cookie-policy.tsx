@@ -79,6 +79,8 @@ function CookiePolicyPage() {
           </li>
         </ul>
 
+        <Section title={t("cookiePolicy.maps.title")} body={t("cookiePolicy.maps.body")} />
+
         <Section title={t("cookiePolicy.manage.title")} body={t("cookiePolicy.manage.body")} />
 
         <p className="text-sm text-muted-foreground mt-10">{t("cookiePolicy.contact.body")}</p>

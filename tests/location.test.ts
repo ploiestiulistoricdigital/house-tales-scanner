@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mapsUrl, normalizeLocation } from "../src/lib/location";
+import { mapsEmbedUrl, mapsUrl, normalizeLocation } from "../src/lib/location";
 
 const search = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
@@ -49,5 +49,19 @@ describe("mapsUrl", () => {
   test("gives no link without a Location or an Address", () => {
     expect(mapsUrl(null, null)).toBeNull();
     expect(mapsUrl(null, "  ")).toBeNull();
+  });
+});
+
+describe("mapsEmbedUrl", () => {
+  const embed = (query: string, lang: string) =>
+    `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=17&hl=${lang}&output=embed`;
+
+  test("shows the same place as the link, in the visitor's language", () => {
+    expect(mapsEmbedUrl("44.9416, 26.0225", "Strada Republicii 5", "fr")).toBe(embed("44.9416,26.0225", "fr"));
+    expect(mapsEmbedUrl(null, "Strada Republicii 5", "ro")).toBe(embed("Strada Republicii 5, Ploiești", "ro"));
+  });
+
+  test("gives no map without a Location or an Address", () => {
+    expect(mapsEmbedUrl(null, null, "ro")).toBeNull();
   });
 });
