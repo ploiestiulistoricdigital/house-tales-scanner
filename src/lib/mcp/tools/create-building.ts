@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { safeImageUrl } from "./validation";
+import { locationInput, safeImageUrl } from "./validation";
+import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
 
 export default defineTool({
@@ -12,6 +13,7 @@ export default defineTool({
     slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/, "Doar litere mici, cifre și liniuțe."),
     name: z.string().min(1).max(200),
     address: z.string().max(300).optional(),
+    location: locationInput,
     short_description: z.string().max(500).optional(),
     history: z.string().max(50000).optional(),
     year_built: z.string().max(50).optional(),
@@ -20,7 +22,7 @@ export default defineTool({
     tags: tagsInput,
   },
   annotations: { readOnlyHint: false, destructiveHint: false },
-  handler: async ({ tags, ...input }, ctx) => {
+  handler: async ({ tags, location, ...input }, ctx) => {
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Neautentificat." }], isError: true };
     }
@@ -46,7 +48,11 @@ export default defineTool({
     if ("error" in found) return { content: [{ type: "text", text: found.error }], isError: true };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("buildings").insert(input).select().single();
+    const { data, error } = await supabaseAdmin
+      .from("buildings")
+      .insert({ ...input, location: location && normalizeLocation(location) })
+      .select()
+      .single();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (found.ids) {
       const { error: tagError } = await supabaseAdmin.rpc("set_building_tags", {

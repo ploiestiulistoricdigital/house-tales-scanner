@@ -9,6 +9,7 @@ import { TagPicker } from "@/components/TagPicker";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { translateText } from "@/lib/translate.functions";
 import { chunkText } from "@/lib/text-chunks";
+import { normalizeLocation } from "@/lib/location";
 import { chunkRichText, sanitizeRichText, toEditableHtml } from "@/lib/rich-text";
 
 export type BuildingFormValues = {
@@ -19,6 +20,7 @@ export type BuildingFormValues = {
   address: string;
   address_en: string;
   address_fr: string;
+  location: string;
   year_built: string;
   architect: string;
   short_description: string;
@@ -67,6 +69,8 @@ function validate(v: BuildingFormValues, t: (k: string, vars?: Record<string, st
   else if (slug.length < 2) errs.slug = t("err.slug.min");
   else if (slug.length > 100) errs.slug = t("err.slug.max");
   else if (!SLUG_RE.test(slug)) errs.slug = t("err.slug.format");
+
+  if (normalizeLocation(v.location) === undefined) errs.location = t("err.location.format");
 
   if (v.year_built.length > 50) errs.year_built = t("err.year.max");
 
@@ -286,6 +290,17 @@ export function BuildingForm({
         )}
         onChange={(lang, val) => set(fieldKey("address", lang), val)}
       />
+
+      <Field label={t("field.location")} error={fieldErrors.location} hint={t("field.location.hint")}>
+        <input
+          type="text"
+          className={inputCls}
+          value={v.location}
+          placeholder="44.9416, 26.0225"
+          aria-invalid={!!fieldErrors.location}
+          onChange={(e) => set("location", e.target.value)}
+        />
+      </Field>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field label={t("field.year")} error={fieldErrors.year_built} hint={t("field.year.hint")}>

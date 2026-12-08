@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PUBLIC_SITE_URL } from "@/lib/site-url";
 import { assertRateLimit } from "@/lib/rate-limit";
+import { LOCATION_ERROR, normalizeLocation } from "@/lib/location";
 import type { Database } from "@/integrations/supabase/types";
 
 const buildingInput = z.object({
@@ -14,6 +15,14 @@ const buildingInput = z.object({
   address: z.string().max(300).optional().nullable(),
   address_en: z.string().max(300).optional().nullable(),
   address_fr: z.string().max(300).optional().nullable(),
+  // Omitted leaves the location as it is; an empty string removes it.
+  location: z
+    .string()
+    .max(60)
+    .refine((v) => normalizeLocation(v) !== undefined, LOCATION_ERROR)
+    .transform((v) => normalizeLocation(v) ?? null)
+    .optional()
+    .nullable(),
   year_built: z.string().max(50).optional().nullable(),
   architect: z.string().max(200).optional().nullable(),
   short_description: z.string().max(500).optional().nullable(),
