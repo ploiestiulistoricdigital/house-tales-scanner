@@ -4,6 +4,7 @@ import { z } from "zod";
 import { locationInput, safeImageUrl } from "./validation";
 import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
+import { approximateLocationPatch } from "../../geocode";
 
 export default defineTool({
   name: "create_building",
@@ -48,9 +49,10 @@ export default defineTool({
     if ("error" in found) return { content: [{ type: "text", text: found.error }], isError: true };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const approximate = await approximateLocationPatch(input.address, null);
     const { data, error } = await supabaseAdmin
       .from("buildings")
-      .insert({ ...input, location: location && normalizeLocation(location) })
+      .insert({ ...input, ...approximate, location: location && normalizeLocation(location) })
       .select()
       .single();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };

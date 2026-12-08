@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PUBLIC_SITE_URL } from "@/lib/site-url";
 import { assertRateLimit } from "@/lib/rate-limit";
 import { LOCATION_ERROR, normalizeLocation } from "@/lib/location";
+import { approximateLocationPatch } from "@/lib/geocode";
 import type { Database } from "@/integrations/supabase/types";
 
 const buildingInput = z.object({
@@ -86,6 +87,7 @@ export const createBuilding = createServerFn({ method: "POST" })
       ...sanitizeHistory(fields, sanitizeRichText),
       cover_image_url: fields.cover_image_url || null,
       qr_code_url: qrUrlFor(fields.slug),
+      ...(await approximateLocationPatch(fields.address, null)),
     };
     const { data: row, error } = await supabaseAdmin
       .from("buildings")
@@ -108,10 +110,16 @@ export const updateBuilding = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
     const { id, tag_ids, ...rest } = data;
+    const { data: stored } = await supabaseAdmin
+      .from("buildings")
+      .select("address, approximate_location")
+      .eq("id", id)
+      .maybeSingle();
     const payload = {
       ...sanitizeHistory(rest, sanitizeRichText),
       cover_image_url: rest.cover_image_url || null,
       qr_code_url: qrUrlFor(rest.slug),
+      ...(await approximateLocationPatch(rest.address, stored)),
     };
     const { data: row, error } = await supabaseAdmin
       .from("buildings")

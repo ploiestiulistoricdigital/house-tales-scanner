@@ -39,3 +39,9 @@ export function mapsEmbedUrl(
   const query = mapsQuery(location, address);
   return query && `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=17&hl=${lang}&output=embed`;
 }
+
+/** Google Maps directions to the place. */
+export function directionsUrl(location: string | null | undefined, address: string | null | undefined): string | null {
+  const query = mapsQuery(location, address);
+  return query && `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
+}

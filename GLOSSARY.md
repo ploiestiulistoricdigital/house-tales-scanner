@@ -15,9 +15,17 @@ The written description, shown to visitors, of where a Building is or once stood
 The exact point on a map where a Building is or once stood. A Building may have an Address without a known Location.
 _Avoid_: Coordinates, pin
 
+**Approximate location**:
+A point on a map worked out from a Building's Address, not verified by anyone. It stands in only while the Building has no Location.
+_Avoid_: Location (that one is exact)
+
 **Tag**:
 A classification of a Building, chosen from a list the admins maintain and shown to visitors. A Building has any number of Tags.
 _Avoid_: Category (that belongs to heritage items), type, label
+
+**Trail** (Traseu):
+All the Buildings that carry one Tag, shown together on a map. It has no visiting order.
+_Avoid_: Route, tour, itinerary
 
 **Casă istorică**:
 A Tag for an old house with a story, whether or not it is officially listed.
