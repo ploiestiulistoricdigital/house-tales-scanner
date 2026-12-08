@@ -23,11 +23,11 @@ bun run lint            # eslint .
 bun run format          # prettier --write .
 ```
 
-There is no `test` script or full test suite. The tag helpers have unit tests that run on bun's
-built-in runner:
+There is no `test` script or full test suite. The tag helpers and some MCP tools have unit tests in
+`tests/*.test.ts` that run on bun's built-in runner:
 
 ```
-bun test tests/tags.test.ts
+bun test ./tests
 ```
 
 There is also a Playwright/Python UI-layout check:

@@ -27,11 +27,12 @@ export default defineTool({
       .maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!building) return { content: [{ type: "text", text: `Nu există clădire cu slug '${slug}'.` }], isError: true };
-    const { data: images } = await supabase
+    const { data: images, error: imagesError } = await supabase
       .from("building_images")
-      .select("id, url, caption, position")
+      .select("id, image_url, caption, caption_en, caption_fr, sort_order")
       .eq("building_id", building.id)
-      .order("position");
+      .order("sort_order");
+    if (imagesError) return { content: [{ type: "text", text: imagesError.message }], isError: true };
     const { building_tags, ...fields } = building;
     const result = { ...fields, tags: embeddedTagNames(building_tags), images: images ?? [] };
     return {
