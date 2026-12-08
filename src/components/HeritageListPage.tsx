@@ -1,10 +1,13 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ScrollText } from "lucide-react";
+import { ArrowRight, ScrollText, Search, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Input } from "@/components/ui/input";
+import { toPlainText } from "@/lib/rich-text";
+import { searchPeople } from "@/lib/personality-search";
 import type { HeritageCategory } from "@/components/HeritageItemForm";
 
 export type HeritageItemSummary = {
@@ -54,15 +57,37 @@ export function HeritageListPage({
   introKey,
   items,
   header,
+  search,
 }: {
   category: HeritageCategory;
   titleKey: string;
   introKey: string;
   items: HeritageItemSummary[] | null;
   header?: ReactNode;
+  /** Gives the page a search box. The caller keeps the query. */
+  search?: {
+    query: string;
+    onQueryChange: (query: string) => void;
+    placeholderKey: string;
+    emptyKey: string;
+  };
 }) {
   const { t, lang } = useI18n();
   const isError = items === null;
+
+  const cards = useMemo(
+    () =>
+      (items ?? []).map((item) => ({
+        ...item,
+        name: pick(lang, item.title, item.title_en, item.title_fr) ?? item.title,
+        text: toPlainText(
+          pick(lang, item.description, item.description_en, item.description_fr) ?? "",
+        ),
+      })),
+    [items, lang],
+  );
+  const query = search?.query ?? "";
+  const results = useMemo(() => searchPeople(cards, query), [cards, query]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -76,7 +101,37 @@ export function HeritageListPage({
         )}
         <p className="mt-4 text-lg text-foreground/80 font-serif leading-relaxed max-w-2xl">{t(introKey)}</p>
 
-        <div className="mt-10">
+        {search && !isError && items.length > 0 && (
+          <div className="mt-8 max-w-md">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="text"
+                enterKeyHint="search"
+                value={query}
+                onChange={(e) => search.onQueryChange(e.target.value)}
+                placeholder={t(search.placeholderKey)}
+                aria-label={t(search.placeholderKey)}
+                className="h-11 bg-background px-10"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => search.onQueryChange("")}
+                  aria-label={t("search.clear")}
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <p role="status" className="mt-2 text-sm text-muted-foreground">
+              {query.trim() && results.length > 0 && `${t("search.results")}: ${results.length}`}
+            </p>
+          </div>
+        )}
+
+        <div className={search ? "mt-4" : "mt-10"}>
           {isError ? (
             <div className="rounded-md border-2 border-destructive/50 p-12 text-center text-destructive italic bg-destructive/5">
               {t("heritageItems.error")}
@@ -85,11 +140,13 @@ export function HeritageListPage({
             <div className="rounded-md border-2 border-dashed border-border p-12 text-center text-muted-foreground italic bg-card/40">
               {t("heritageItems.empty")}
             </div>
+          ) : search && results.length === 0 ? (
+            <div className="rounded-md border-2 border-dashed border-border p-12 text-center text-muted-foreground italic bg-card/40">
+              {t(search.emptyKey)}
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {items.map((item) => {
-                const title = pick(lang, item.title, item.title_en, item.title_fr) ?? item.title;
-                const description = pick(lang, item.description, item.description_en, item.description_fr);
+              {results.map(({ item, fragment }) => {
                 return (
                   <Link
                     key={item.id}
@@ -113,11 +170,21 @@ export function HeritageListPage({
                     </div>
                     <div className="p-5">
                       <h3 className="font-display text-xl font-semibold group-hover:text-primary transition-colors leading-tight">
-                        {title}
+                        {item.name}
                       </h3>
-                      {description && (
+                      {item.text && (
                         <p className="mt-3 text-sm text-muted-foreground line-clamp-2 font-serif italic leading-relaxed">
-                          {description}
+                          {fragment
+                            ? fragment.map((part, i) =>
+                                part.match ? (
+                                  <mark key={i} className="bg-accent/40 text-foreground">
+                                    {part.text}
+                                  </mark>
+                                ) : (
+                                  part.text
+                                ),
+                              )
+                            : item.text}
                         </p>
                       )}
                       <ArrowRight className="mt-3 h-4 w-4 text-primary" />
