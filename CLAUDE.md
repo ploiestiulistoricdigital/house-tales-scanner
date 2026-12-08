@@ -23,8 +23,14 @@ bun run lint            # eslint .
 bun run format          # prettier --write .
 ```
 
-There is no JS/TS test runner configured. The one test in the repo is a Playwright/Python UI-layout
-check:
+There is no `test` script or full test suite. The tag helpers have unit tests that run on bun's
+built-in runner:
+
+```
+bun test tests/tags.test.ts
+```
+
+There is also a Playwright/Python UI-layout check:
 
 ```
 python3 tests/header_layout_test.py     # requires the dev server running at http://localhost:8080

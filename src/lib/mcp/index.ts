@@ -5,6 +5,7 @@ import createBuilding from "./tools/create-building";
 import updateBuilding from "./tools/update-building";
 import deleteBuilding from "./tools/delete-building";
 import addBuildingImage from "./tools/add-building-image";
+import listTags from "./tools/list-tags";
 
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
@@ -18,5 +19,5 @@ export default defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
-  tools: [listBuildings, getBuilding, createBuilding, updateBuilding, deleteBuilding, addBuildingImage],
+  tools: [listBuildings, getBuilding, listTags, createBuilding, updateBuilding, deleteBuilding, addBuildingImage],
 });

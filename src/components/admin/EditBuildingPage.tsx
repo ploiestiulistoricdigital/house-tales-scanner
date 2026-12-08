@@ -50,6 +50,17 @@ export function EditBuildingPage({ id }: { id: string }) {
     },
   });
 
+  // The form copies its initial values once, so it must not render before these
+  // arrive: saving with a not-yet-loaded list would remove the building's tags.
+  const { data: tagIds, isError: tagsError } = useQuery({
+    queryKey: ["building-tags", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("building_tags").select("tag_id").eq("building_id", id);
+      if (error) throw error;
+      return data.map((row) => row.tag_id);
+    },
+  });
+
   const { data: images } = useQuery({
     queryKey: ["building-images", id],
     queryFn: async () => {
@@ -86,10 +97,13 @@ export function EditBuildingPage({ id }: { id: string }) {
           history_en: v.history_en || null,
           history_fr: v.history_fr || null,
           cover_image_url: v.cover_image_url || null,
+          tag_ids: v.tag_ids,
         },
       });
       qc.invalidateQueries({ queryKey: ["building", id] });
       qc.invalidateQueries({ queryKey: ["admin-buildings"] });
+      qc.removeQueries({ queryKey: ["building-tags", id] });
+      qc.invalidateQueries({ queryKey: ["admin-tags"] });
       navigate({ to: "/admin" });
     } catch (e: any) {
       setError(e.message ?? t("form.saveFailed"));
@@ -196,7 +210,11 @@ export function EditBuildingPage({ id }: { id: string }) {
 
 
 
-  if (isLoading || !building) {
+  if (tagsError) {
+    return <div className="p-8 text-destructive">{t("tags.admin.error")}</div>;
+  }
+
+  if (isLoading || !building || !tagIds) {
     return <div className="p-8 text-muted-foreground">{t("admin.loading")}</div>;
   }
 
@@ -230,6 +248,7 @@ export function EditBuildingPage({ id }: { id: string }) {
             history_en: building.history_en ?? "",
             history_fr: building.history_fr ?? "",
             cover_image_url: building.cover_image_url ?? "",
+            tag_ids: tagIds,
           }}
           submitLabel={t("form.save")}
           onSubmit={onSubmit}

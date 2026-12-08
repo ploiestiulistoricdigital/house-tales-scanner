@@ -4,6 +4,8 @@ import { MapPin, Landmark, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TagChips } from "@/components/TagChips";
+import { embeddedTags, filterByTag, TAG_COLUMNS, tagName, tagsInUse, type Tag } from "@/lib/tags";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
@@ -13,6 +15,7 @@ import { Command, CommandInput, CommandList, CommandItem, CommandEmpty } from "@
 const searchSchema = z.object({
   page: fallback(z.number().int(), 1).optional(),
   perPage: fallback(z.number().int(), 6).optional(),
+  tag: fallback(z.string(), "").optional(),
 });
 
 type BuildingSummary = {
@@ -29,20 +32,21 @@ type BuildingSummary = {
   short_description_fr: string | null;
   cover_image_url: string | null;
   year_built: string | null;
+  tags: Tag[];
 };
 
 async function fetchBuildings(): Promise<BuildingSummary[] | null> {
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      "id, slug, name, name_en, name_fr, address, address_en, address_fr, short_description, short_description_en, short_description_fr, cover_image_url, year_built",
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, short_description, short_description_en, short_description_fr, cover_image_url, year_built, building_tags(tags(${TAG_COLUMNS}))` as const,
     )
     .order("name");
   if (error) {
     console.error(error);
     return null;
   }
-  return data;
+  return data.map(({ building_tags, ...b }) => ({ ...b, tags: embeddedTags(building_tags) }));
 }
 
 export const Route = createFileRoute("/patrimoniu")({
@@ -164,27 +168,34 @@ function Patrimoniu() {
   const buildings = Route.useLoaderData();
   const isError = buildings === null;
 
-  const total = buildings?.length ?? 0;
+  const filterTags = useMemo(() => tagsInUse(buildings ?? [], lang), [buildings, lang]);
+  // An unknown or no longer used tag in the address means no filter.
+  const activeTag = filterTags.some((tg) => tg.id === search.tag) ? search.tag : undefined;
+  const filtered = useMemo(() => filterByTag(buildings ?? [], activeTag), [buildings, activeTag]);
+
+  const total = filtered.length;
   const pageCount = Math.max(1, Math.ceil(total / safePerPage));
   const safePage = Math.max(1, Math.min(page, pageCount));
 
   const paginatedBuildings = useMemo(() => {
-    if (!buildings) return [];
     const start = (safePage - 1) * safePerPage;
-    return buildings.slice(start, start + safePerPage);
-  }, [buildings, safePage, safePerPage]);
+    return filtered.slice(start, start + safePerPage);
+  }, [filtered, safePage, safePerPage]);
 
   useEffect(() => {
-    if (page !== safePage || perPage !== safePerPage) {
+    // A failed load says nothing about the address, so leave it alone.
+    if (isError) return;
+    if (page !== safePage || perPage !== safePerPage || search.tag !== activeTag) {
       navigate({
         search: {
           page: safePage === 1 ? undefined : safePage,
           perPage: safePerPage === 6 ? undefined : safePerPage,
+          tag: activeTag,
         },
         replace: true,
       });
     }
-  }, [page, safePage, perPage, safePerPage, navigate]);
+  }, [isError, page, safePage, perPage, safePerPage, search.tag, activeTag, navigate]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -195,7 +206,7 @@ function Patrimoniu() {
           <h1 className="font-display text-2xl sm:text-3xl font-semibold">{t("home.archive")}</h1>
           {buildings && (
             <span className="text-sm uppercase tracking-widest text-muted-foreground">
-              {buildings.length} {buildings.length === 1 ? t("home.records.one") : t("home.records.many")}
+              {total} {total === 1 ? t("home.records.one") : t("home.records.many")}
             </span>
           )}
         </div>
@@ -204,6 +215,27 @@ function Patrimoniu() {
           <div className="mb-8">
             <BuildingSearch buildings={buildings} />
           </div>
+        )}
+
+        {filterTags.length > 0 && (
+          <nav aria-label={t("patrimoniu.filter.label")} className="mb-8 flex flex-wrap gap-2">
+            {[undefined, ...filterTags].map((tg) => (
+              <Link
+                key={tg?.id ?? "all"}
+                to="/patrimoniu"
+                // Changing the filter drops `page`, returning to page 1.
+                search={{ perPage: search.perPage, tag: tg?.id }}
+                aria-current={tg?.id === activeTag ? "true" : undefined}
+                className={`inline-flex items-center min-h-11 rounded-md border px-3 text-sm font-medium transition-colors ${
+                  tg?.id === activeTag
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "border-border/70 hover:bg-accent/40"
+                }`}
+              >
+                {tg ? tagName(tg, lang) : t("patrimoniu.filter.all")}
+              </Link>
+            ))}
+          </nav>
         )}
 
         {isError ? (
@@ -267,6 +299,7 @@ function Patrimoniu() {
                           {shortDesc}
                         </p>
                       )}
+                      <TagChips tags={b.tags} className="mt-3" />
                     </div>
                   </Link>
                 );
@@ -310,7 +343,7 @@ function PaginationControls({
           value={String(perPage)}
           onValueChange={(value) => {
             const n = Number(value);
-            navigate({ search: { perPage: n === 6 ? undefined : n, page: undefined } });
+            navigate({ search: (prev) => ({ ...prev, perPage: n === 6 ? undefined : n, page: undefined }) });
           }}
         >
           <SelectTrigger className="h-9 w-[4.5rem]">

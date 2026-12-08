@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ImageUploader } from "@/components/ImageUploader";
 import { QrCodePreview } from "@/components/QrCodePreview";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import { TagPicker } from "@/components/TagPicker";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { translateText } from "@/lib/translate.functions";
 import { chunkText } from "@/lib/text-chunks";
@@ -27,6 +28,7 @@ export type BuildingFormValues = {
   history_en: string;
   history_fr: string;
   cover_image_url: string;
+  tag_ids: string[];
 };
 
 export function slugify(input: string) {
@@ -313,6 +315,8 @@ export function BuildingForm({
           />
         )}
       </Field>
+
+      <TagPicker selected={v.tag_ids} onChange={(ids) => set("tag_ids", ids)} />
 
       <MultilingualField
         label={t("field.short")}
