@@ -172,6 +172,7 @@ export type Database = {
           history_en: string | null
           history_fr: string | null
           id: string
+          location: string | null
           name: string
           name_en: string | null
           name_fr: string | null
@@ -194,6 +195,7 @@ export type Database = {
           history_en?: string | null
           history_fr?: string | null
           id?: string
+          location?: string | null
           name: string
           name_en?: string | null
           name_fr?: string | null
@@ -216,6 +218,7 @@ export type Database = {
           history_en?: string | null
           history_fr?: string | null
           id?: string
+          location?: string | null
           name?: string
           name_en?: string | null
           name_fr?: string | null

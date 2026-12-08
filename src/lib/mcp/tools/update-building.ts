@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { safeImageUrl } from "./validation";
+import { locationInput, safeImageUrl } from "./validation";
+import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
 
 export default defineTool({
@@ -13,6 +14,7 @@ export default defineTool({
     slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/).optional(),
     name: z.string().min(1).max(200).optional(),
     address: z.string().max(300).optional(),
+    location: locationInput,
     short_description: z.string().max(500).optional(),
     history: z.string().max(50000).optional(),
     year_built: z.string().max(50).optional(),
@@ -21,7 +23,9 @@ export default defineTool({
     tags: tagsInput,
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
-  handler: async ({ id, tags, ...updates }, ctx) => {
+  handler: async ({ id, tags, location, ...rest }, ctx) => {
+    // An empty location removes the stored one.
+    const updates = location === undefined ? rest : { ...rest, location: normalizeLocation(location) };
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Neautentificat." }], isError: true };
     const supabase = createClient(
       process.env.SUPABASE_URL!,

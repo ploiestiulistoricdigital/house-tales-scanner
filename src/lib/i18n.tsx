@@ -66,6 +66,7 @@ const RO: Dict = {
 
   // Building page
   "building.chronicle": "Cronica clădirii",
+  "building.viewOnMap": "Vezi pe hartă",
   "building.gallery": "Galerie",
   "building.image.one": "imagine",
   "building.image.many": "imagini",
@@ -145,6 +146,9 @@ const RO: Dict = {
   "field.slug": "Identificator URL * (folosit în adresa: /b/<slug>)",
   "field.slug.hint": "Doar litere mici, cifre și cratime. Ex: casa-batllo",
   "field.address": "Adresă",
+  "field.location": "Locație (coordonate)",
+  "field.location.hint": "Opțional. În Google Maps, click dreapta pe loc, apoi click pe coordonate. Fără ele, harta caută adresa.",
+  "err.location.format": "Scrie coordonatele ca 44.9416, 26.0225.",
   "field.year": "Anul construcției",
   "field.year.hint": "Acceptă orice format: an exact, interval sau aproximativ.",
   "field.year.placeholder": "ex: 1904, 1940-1942 sau c. 1900",
@@ -433,6 +437,7 @@ const EN: Dict = {
   "patrimoniu.search.empty": "No buildings found",
 
   "building.chronicle": "Building chronicle",
+  "building.viewOnMap": "View on map",
   "building.gallery": "Gallery",
   "building.image.one": "image",
   "building.image.many": "images",
@@ -507,6 +512,9 @@ const EN: Dict = {
   "field.slug": "URL identifier * (used in the address: /b/<slug>)",
   "field.slug.hint": "Lowercase letters, digits and dashes only. E.g. casa-batllo",
   "field.address": "Address",
+  "field.location": "Location (coordinates)",
+  "field.location.hint": "Optional. In Google Maps, right-click the spot, then click the coordinates. Without them, the map searches the address.",
+  "err.location.format": "Enter coordinates like 44.9416, 26.0225.",
   "field.year": "Year built",
   "field.year.hint": "Accepts any format: exact year, range or approximate.",
   "field.year.placeholder": "e.g. 1904, 1940-1942 or c. 1900",
@@ -788,6 +796,7 @@ const FR: Dict = {
   "patrimoniu.search.empty": "Aucun bâtiment trouvé",
 
   "building.chronicle": "Chronique du bâtiment",
+  "building.viewOnMap": "Voir sur la carte",
   "building.gallery": "Galerie",
   "building.image.one": "image",
   "building.image.many": "images",
@@ -862,6 +871,9 @@ const FR: Dict = {
   "field.slug": "Identifiant URL * (utilisé dans l'adresse : /b/<slug>)",
   "field.slug.hint": "Lettres minuscules, chiffres et tirets uniquement. Ex. casa-batllo",
   "field.address": "Adresse",
+  "field.location": "Emplacement (coordonnées)",
+  "field.location.hint": "Facultatif. Dans Google Maps, faites un clic droit sur le lieu, puis cliquez sur les coordonnées. Sans elles, la carte recherche l'adresse.",
+  "err.location.format": "Saisissez des coordonnées comme 44.9416, 26.0225.",
   "field.year": "Année de construction",
   "field.year.hint": "Accepte tout format : année exacte, intervalle ou approximatif.",
   "field.year.placeholder": "ex. 1904, 1940-1942 ou v. 1900",

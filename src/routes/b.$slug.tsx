@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, MapPin, Calendar, User } from "lucide-react";
 import { useState } from "react";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
+import { mapsUrl } from "@/lib/location";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
@@ -18,6 +19,7 @@ type Building = {
   address: string | null;
   address_en: string | null;
   address_fr: string | null;
+  location: string | null;
   year_built: string | null;
   architect: string | null;
   short_description: string | null;
@@ -50,7 +52,7 @@ async function loadBuilding(slug: string): Promise<{ building: Building; images:
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      `id, slug, name, name_en, name_fr, address, address_en, address_fr, year_built, architect, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order), building_tags(tags(${TAG_COLUMNS}))` as const,
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, year_built, architect, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order), building_tags(tags(${TAG_COLUMNS}))` as const,
     )
     .eq("slug", slug)
     .order("sort_order", { referencedTable: "building_images" })
@@ -124,6 +126,15 @@ function ErrorView({ error }: { error: Error }) {
   );
 }
 
+function PlaceLink({ url, label }: { url: string | null; label: string }) {
+  if (!url) return <span>{label}</span>;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+      {label}
+    </a>
+  );
+}
+
 function BuildingPage() {
   const { building, images, tags } = Route.useLoaderData();
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -131,6 +142,9 @@ function BuildingPage() {
 
   const name = pick(lang, building.name, building.name_en, building.name_fr) ?? building.name;
   const address = pick(lang, building.address, building.address_en, building.address_fr);
+  const mapUrl = mapsUrl(building.location, building.address);
+  // A Location without any written address still needs something to click.
+  const placeLabel = address ?? (building.location ? t("building.viewOnMap") : null);
   const shortDesc = pick(lang, building.short_description, building.short_description_en, building.short_description_fr);
   const history = pick(lang, building.history, building.history_en, building.history_fr);
 
@@ -176,9 +190,9 @@ function BuildingPage() {
               <h1 className="font-display mt-2 text-3xl sm:text-5xl md:text-6xl font-semibold leading-tight text-background text-readable-strong">
                 {name}
               </h1>
-              {address && (
+              {placeLabel && (
                 <p className="mt-3 flex items-center gap-1.5 text-sm sm:text-base opacity-95 font-serif italic text-readable">
-                  <MapPin className="h-4 w-4 sm:h-5 sm:w-5" /> {address}
+                  <MapPin className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" /> <PlaceLink url={mapUrl} label={placeLabel} />
                 </p>
               )}
             </div>
@@ -188,9 +202,9 @@ function BuildingPage() {
         <div className="border-b border-border/70 px-4 pt-20 pb-10 sm:pt-24 sm:pb-12 bg-secondary/40">
           <div className="mx-auto max-w-2xl">
             <h1 className="font-display mt-4 text-3xl sm:text-5xl font-semibold leading-tight">{name}</h1>
-            {address && (
+            {placeLabel && (
               <p className="mt-2 flex items-center gap-1.5 text-sm sm:text-base text-muted-foreground font-serif italic">
-                <MapPin className="h-4 w-4 sm:h-5 sm:w-5" /> {address}
+                <MapPin className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" /> <PlaceLink url={mapUrl} label={placeLabel} />
               </p>
             )}
           </div>
