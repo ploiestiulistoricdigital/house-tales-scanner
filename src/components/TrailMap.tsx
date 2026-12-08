@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type * as Leaflet from "leaflet";
-import type { MarkerGroup } from "@/lib/trail";
+import { Church, House, Landmark, MapPin } from "lucide-react";
+import type { MarkerGroup, TrailIcon } from "@/lib/trail";
 
 const PLOIESTI: [number, number] = [44.9416, 26.0225];
+/** Names would pile up on each other when zoomed out further than this. */
+const NAMES_FROM_ZOOM = 16;
+const ICONS = { church: Church, house: House, monument: Landmark, pin: MapPin };
 
-export type TrailMarker<B> = MarkerGroup<B> & { title: string };
+export type TrailMarker<B> = MarkerGroup<B> & { title: string; name: string };
 
 /**
  * The Trail's markers on an OpenStreetMap map. Leaflet needs the browser, so it
@@ -13,10 +17,12 @@ export type TrailMarker<B> = MarkerGroup<B> & { title: string };
  */
 export function TrailMap<B>({
   markers,
+  icon,
   label,
   renderPopup,
 }: {
   markers: TrailMarker<B>[];
+  icon: TrailIcon;
   label: string;
   renderPopup: (marker: TrailMarker<B>) => ReactNode;
 }) {
@@ -27,6 +33,9 @@ export function TrailMap<B>({
     popup: Leaflet.Popup;
     node: HTMLElement;
   } | null>(null);
+  // The elements inside the markers, for React to draw the icon into.
+  const [faces, setFaces] = useState<{ node: HTMLElement; count: number }[]>([]);
+  const Icon = ICONS[icon];
 
   useEffect(() => {
     let map: Leaflet.Map | undefined;
@@ -38,6 +47,10 @@ export function TrailMap<B>({
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
+      const toggleNames = () =>
+        box.current?.classList.toggle("trail-map--names", map!.getZoom() >= NAMES_FROM_ZOOM);
+      map.on("zoomend", toggleNames);
+      toggleNames();
       setLeaflet({ L, map });
     });
     return () => {
@@ -50,20 +63,28 @@ export function TrailMap<B>({
     if (!leaflet) return;
     const { L, map } = leaflet;
     const layer = L.layerGroup().addTo(map);
+    const drawn: { node: HTMLElement; count: number }[] = [];
     for (const marker of markers) {
-      const count = marker.items.length;
-      const icon = L.divIcon({
+      const face = document.createElement("span");
+      drawn.push({ node: face, count: marker.items.length });
+      const divIcon = L.divIcon({
         className: `trail-marker${marker.approximate ? " trail-marker--approximate" : ""}`,
-        html: count > 1 ? String(count) : "",
-        iconSize: [28, 28],
-        popupAnchor: [0, -14],
+        html: face,
+        iconSize: [34, 34],
+        popupAnchor: [0, -17],
+        tooltipAnchor: [17, 0],
       });
       const node = document.createElement("div");
-      const pin = L.marker([marker.lat, marker.lng], { icon, title: marker.title })
+      // Set as text: Leaflet would read a string as HTML.
+      const name = document.createElement("span");
+      name.textContent = marker.name;
+      const pin = L.marker([marker.lat, marker.lng], { icon: divIcon, title: marker.title })
         .bindPopup(node, { minWidth: 220, maxWidth: 260, maxHeight: 320 })
+        .bindTooltip(name, { permanent: true, direction: "right", className: "trail-name" })
         .addTo(layer);
       pin.on("popupopen", ({ popup }) => setOpen({ marker, popup, node }));
     }
+    setFaces(drawn);
     if (markers.length) {
       map.fitBounds(L.latLngBounds(markers.map((m) => [m.lat, m.lng])), {
         padding: [32, 32],
@@ -92,6 +113,16 @@ export function TrailMap<B>({
         aria-label={label}
         className="trail-map isolate relative z-0 h-[60dvh] min-h-80 w-full rounded-md border border-border/70 bg-muted sm:h-[32rem]"
       />
+      {faces.map(({ node, count }, i) =>
+        createPortal(
+          <>
+            <Icon aria-hidden className="h-[18px] w-[18px]" />
+            {count > 1 && <span className="trail-marker-count">{count}</span>}
+          </>,
+          node,
+          String(i),
+        ),
+      )}
       {open && createPortal(renderPopup(open.marker), open.node)}
     </>
   );

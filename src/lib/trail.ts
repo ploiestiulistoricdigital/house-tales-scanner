@@ -30,3 +30,20 @@ export function groupByPoint<B extends Placeable>(buildings: B[]): MarkerGroup<B
   }
   return [...groups.values()];
 }
+
+export type TrailIcon = "church" | "house" | "monument" | "pin";
+
+/** The marker icon for a Tag, going by its Romanian name. */
+export function trailIcon(tagName: string): TrailIcon {
+  const name = tagName.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+  if (name.startsWith("biseric")) return "church";
+  if (/^cas[ae]\b/.test(name)) return "house";
+  if (name.startsWith("monument")) return "monument";
+  return "pin";
+}
+
+/** The text next to a marker: one name, plus how many more share the point. */
+export function markerLabel(titles: string[]): string {
+  const [first, ...rest] = titles;
+  return rest.length ? `${first} +${rest.length}` : first;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { directionsUrl } from "../src/lib/location";
-import { groupByPoint, pointFor } from "../src/lib/trail";
+import { groupByPoint, markerLabel, pointFor, trailIcon } from "../src/lib/trail";
 
 describe("pointFor", () => {
   test("a Location gives an exact marker, even with an Approximate location", () => {
@@ -58,5 +58,26 @@ describe("directionsUrl", () => {
     expect(directionsUrl("44.9, 26.0", "Strada A")).toBe(to("44.9,26.0"));
     expect(directionsUrl(null, "Strada A")).toBe(to("Strada A, Ploiești"));
     expect(directionsUrl(null, null)).toBeNull();
+  });
+});
+
+describe("trailIcon", () => {
+  test("picks the icon from the Romanian Tag name, ignoring case and diacritics", () => {
+    expect(trailIcon("Biserică")).toBe("church");
+    expect(trailIcon("Casă istorică")).toBe("house");
+    expect(trailIcon("case memoriale")).toBe("house");
+    expect(trailIcon("Monument istoric")).toBe("monument");
+  });
+
+  test("any other Tag gets the plain pin", () => {
+    expect(trailIcon("Școală")).toBe("pin");
+    expect(trailIcon("Cascadă")).toBe("pin");
+  });
+});
+
+describe("markerLabel", () => {
+  test("names the first Building and counts the others at the same point", () => {
+    expect(markerLabel(["Casa A"])).toBe("Casa A");
+    expect(markerLabel(["Casa A", "Casa B", "Casa C"])).toBe("Casa A +2");
   });
 });
