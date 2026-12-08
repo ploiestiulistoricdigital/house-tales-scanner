@@ -286,6 +286,31 @@
 .trail-map .trail-marker {
   display: flex; /* Leaflet sets markers to block */
 }
+.trail-marker > span:first-child {
+  display: flex;
+}
+.trail-marker-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--primary);
+  background: #fff;
+  color: var(--primary);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+.trail-map .trail-name {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.trail-map:not(.trail-map--names) .trail-name {
+  visibility: hidden; /* not display: Leaflet measures it to centre it */
+}
 .trail-map.leaflet-container {
   font-family: inherit;
 }

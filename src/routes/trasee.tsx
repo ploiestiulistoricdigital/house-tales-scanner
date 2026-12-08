@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { TrailMap } from "@/components/TrailMap";
 import { pick } from "@/components/HeritageListPage";
 import { embeddedTags, filterByTag, TAG_COLUMNS, tagName, tagsInUse } from "@/lib/tags";
-import { groupByPoint, pointFor } from "@/lib/trail";
+import { groupByPoint, markerLabel, pointFor, trailIcon } from "@/lib/trail";
 import { directionsUrl } from "@/lib/location";
 
 const searchSchema = z.object({ tag: fallback(z.string(), "").optional() });
@@ -78,6 +78,7 @@ function Trasee() {
     () =>
       groupByPoint(trail).map((group) => ({
         ...group,
+        name: markerLabel(group.items.map((i) => i.building.title)),
         title:
           group.items.map((i) => i.building.title).join(", ") +
           (group.approximate ? ` (${t("trails.approximate")})` : ""),
@@ -129,6 +130,7 @@ function Trasee() {
           <>
             <TrailMap
               markers={markers}
+              icon={trailIcon(activeTag.name)}
               label={`${t("map.title")}: ${tagName(activeTag, lang)}`}
               renderPopup={(marker) => (
                 <ul className="divide-y divide-border/70">
