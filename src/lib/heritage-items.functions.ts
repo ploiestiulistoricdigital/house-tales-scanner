@@ -2,17 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireAdmin } from "@/lib/require-admin";
+import { HERITAGE_CATEGORIES } from "@/lib/heritage-categories";
 import { imageUrl, imageUrlOrEmpty } from "@/lib/image-url";
 import { RICH_FIELDS } from "@/lib/rich-fields";
 import { sanitizeRichFields } from "@/lib/rich-text";
 import type { Database } from "@/integrations/supabase/types";
-
-const HERITAGE_CATEGORIES = [
-  "locuri_disparute",
-  "oameni_povesti",
-  "documente_arhiva",
-  "poveste_din_oras",
-] as const;
 
 const heritageItemInput = z.object({
   category: z.enum(HERITAGE_CATEGORIES),
