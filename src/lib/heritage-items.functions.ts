@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireAdmin } from "@/lib/require-admin";
+import { imageUrl, imageUrlOrEmpty } from "@/lib/image-url";
 import { RICH_FIELDS } from "@/lib/rich-fields";
 import { sanitizeRichFields } from "@/lib/rich-text";
 import type { Database } from "@/integrations/supabase/types";
@@ -22,9 +23,9 @@ const heritageItemInput = z.object({
   description: z.string().max(50000).optional().nullable(),
   description_en: z.string().max(50000).optional().nullable(),
   description_fr: z.string().max(50000).optional().nullable(),
-  image_url: z.string().url().max(2000).optional().nullable().or(z.literal("")),
+  image_url: imageUrlOrEmpty.optional().nullable(),
   sort_order: z.number().int().min(0).max(9999).default(0),
-  images: z.array(z.string().url().max(2000)).max(50).optional(),
+  images: z.array(imageUrl).max(50).optional(),
 });
 
 async function replaceItemImages(

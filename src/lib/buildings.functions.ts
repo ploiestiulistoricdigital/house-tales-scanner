@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isAdmin } from "@/lib/admin-access";
 import { requireAdmin } from "@/lib/require-admin";
+import { appendPosition } from "@/lib/building-images";
+import { imageUrl, imageUrlOrEmpty } from "@/lib/image-url";
 import { LOCATION_ERROR, normalizeLocation } from "@/lib/location";
 import {
   createBuilding as saveNewBuilding,
@@ -33,7 +35,7 @@ const buildingInput = z.object({
   history: z.string().max(50000).optional().nullable(),
   history_en: z.string().max(50000).optional().nullable(),
   history_fr: z.string().max(50000).optional().nullable(),
-  cover_image_url: z.string().url().max(2000).optional().nullable().or(z.literal("")),
+  cover_image_url: imageUrlOrEmpty.optional().nullable(),
   // Omitted leaves the tags as they are; an empty list removes them all.
   tag_ids: z.array(z.string().uuid()).max(100).optional(),
   // Same for the architects.
@@ -91,11 +93,12 @@ export const deleteBuilding = createServerFn({ method: "POST" })
 
 const imageInput = z.object({
   building_id: z.string().uuid(),
-  image_url: z.string().url().max(2000),
+  image_url: imageUrl,
   caption: z.string().max(300).optional().nullable(),
   caption_en: z.string().max(300).optional().nullable(),
   caption_fr: z.string().max(300).optional().nullable(),
-  sort_order: z.number().int().min(0).max(9999).default(0),
+  // Omitted puts the image last.
+  sort_order: z.number().int().min(0).max(9999).optional(),
 });
 
 export const addBuildingImage = createServerFn({ method: "POST" })
@@ -103,9 +106,10 @@ export const addBuildingImage = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof imageInput>) => imageInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const sort_order = data.sort_order ?? (await appendPosition(supabaseAdmin, data.building_id));
     const { data: row, error } = await supabaseAdmin
       .from("building_images")
-      .insert(data)
+      .insert({ ...data, sort_order })
       .select()
       .single();
     if (error) throw new Error(error.message);

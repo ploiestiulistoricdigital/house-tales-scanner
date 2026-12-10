@@ -136,7 +136,6 @@ export function EditBuildingPage({ id }: { id: string }) {
           caption: newImgCaption || null,
           caption_en: newImgCaptionEn || null,
           caption_fr: newImgCaptionFr || null,
-          sort_order: images?.length ?? 0,
         },
       });
       setNewImgUrl("");
