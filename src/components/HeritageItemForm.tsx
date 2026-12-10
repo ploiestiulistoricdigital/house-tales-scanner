@@ -9,25 +9,7 @@ import { useTranslateField } from "@/lib/use-translate-field";
 import { SLUG_RE, slugify } from "@/lib/slug";
 import { RICH_FIELDS, isRichField } from "@/lib/rich-fields";
 import { toEditableHtml } from "@/lib/rich-text";
-
-export const HERITAGE_CATEGORIES = [
-  "locuri_disparute",
-  "oameni_povesti",
-  "documente_arhiva",
-  "poveste_din_oras",
-] as const;
-export type HeritageCategory = (typeof HERITAGE_CATEGORIES)[number];
-
-// "istoria" = the dedicated Ploieștiul istoric admin section (locuri_disparute);
-// "general" = the Heritage admin section, covering every other category.
-export type HeritageAdminVariant = "istoria" | "general";
-export const ISTORIA_CATEGORIES: readonly HeritageCategory[] = ["locuri_disparute"];
-export const GENERAL_CATEGORIES: readonly HeritageCategory[] = HERITAGE_CATEGORIES.filter(
-  (c) => !ISTORIA_CATEGORIES.includes(c),
-);
-export function categoriesFor(variant: HeritageAdminVariant) {
-  return variant === "istoria" ? ISTORIA_CATEGORIES : GENERAL_CATEGORIES;
-}
+import { HERITAGE_CATEGORIES, type HeritageCategory } from "@/lib/heritage-categories";
 
 export type HeritageItemFormValues = {
   category: HeritageCategory;

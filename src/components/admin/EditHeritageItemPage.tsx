@@ -6,10 +6,9 @@ import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   HeritageItemForm,
-  categoriesFor,
-  type HeritageAdminVariant,
   type HeritageItemFormValues,
 } from "@/components/HeritageItemForm";
+import { categoriesFor, type HeritageAdminVariant } from "@/lib/heritage-categories";
 import { updateHeritageItem } from "@/lib/heritage-items.functions";
 import { useI18n } from "@/lib/i18n";
 

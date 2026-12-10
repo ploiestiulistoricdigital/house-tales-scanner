@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Input } from "@/components/ui/input";
 import { toPlainText } from "@/lib/rich-text";
 import { searchPeople } from "@/lib/personality-search";
-import type { HeritageCategory } from "@/components/HeritageItemForm";
+import type { HeritageCategory } from "@/lib/heritage-categories";
 
 export type HeritageItemSummary = {
   id: string;

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, ChevronLeft, ChevronRight, FileText, Landmark, ScrollText, Users, Compass } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { localized } from "@/lib/localized";
+import { categoryRoute } from "@/lib/heritage-categories";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -168,21 +169,21 @@ function Home() {
       descKey: "landing.categories.card1.desc",
       icon: Landmark,
       category: "locuri_disparute" as const,
-      to: "/istoria-ploiestiului" as const,
+      to: categoryRoute.locuri_disparute,
     },
     {
       titleKey: "landing.categories.card2.title",
       descKey: "landing.categories.card2.desc",
       icon: Users,
       category: "oameni_povesti" as const,
-      to: "/personalitati" as const,
+      to: categoryRoute.oameni_povesti,
     },
     {
       titleKey: "landing.categories.card3.title",
       descKey: "landing.categories.card3.desc",
       icon: FileText,
       category: "documente_arhiva" as const,
-      to: "/arhiva" as const,
+      to: categoryRoute.documente_arhiva,
     },
   ];
   const storyTitle = story ? localized(story, "title", lang) ?? story.title : null;

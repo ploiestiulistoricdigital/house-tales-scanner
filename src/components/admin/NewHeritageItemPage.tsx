@@ -4,10 +4,9 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import {
   HeritageItemForm,
-  categoriesFor,
-  type HeritageAdminVariant,
   type HeritageItemFormValues,
 } from "@/components/HeritageItemForm";
+import { categoriesFor, type HeritageAdminVariant } from "@/lib/heritage-categories";
 import { createHeritageItem } from "@/lib/heritage-items.functions";
 import { useI18n } from "@/lib/i18n";
 

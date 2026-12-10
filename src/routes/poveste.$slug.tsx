@@ -5,7 +5,7 @@ import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { localized } from "@/lib/localized";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
-import type { HeritageCategory } from "@/components/HeritageItemForm";
+import { categoryNavKey, categoryRoute, type HeritageCategory } from "@/lib/heritage-categories";
 import { RICH_BODY_CLASS, RichText } from "@/components/RichText";
 
 type HeritageItem = {
@@ -20,20 +20,6 @@ type HeritageItem = {
   description_fr: string | null;
   image_url: string | null;
   images: string[];
-};
-
-const CATEGORY_BACK_ROUTE: Record<HeritageCategory, "/istoria-ploiestiului" | "/personalitati" | "/arhiva" | "/"> = {
-  locuri_disparute: "/istoria-ploiestiului",
-  oameni_povesti: "/personalitati",
-  documente_arhiva: "/arhiva",
-  poveste_din_oras: "/",
-};
-
-const CATEGORY_BACK_LABEL_KEY: Record<HeritageCategory, string> = {
-  locuri_disparute: "nav.locuriDisparute",
-  oameni_povesti: "nav.personalitati",
-  documente_arhiva: "nav.arhiva",
-  poveste_din_oras: "nav.acasa",
 };
 
 async function loadHeritageItem(slug: string): Promise<HeritageItem> {
@@ -115,8 +101,8 @@ function HeritageItemPage() {
 
   const title = localized(item, "title", lang) ?? item.title;
   const description = localized(item, "description", lang);
-  const backRoute = CATEGORY_BACK_ROUTE[item.category];
-  const backLabelKey = CATEGORY_BACK_LABEL_KEY[item.category];
+  const backRoute = categoryRoute[item.category];
+  const backLabelKey = categoryNavKey[item.category];
 
   return (
     <div className="min-h-screen flex flex-col">

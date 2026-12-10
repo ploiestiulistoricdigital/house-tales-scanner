@@ -26,11 +26,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { IstoriaContentSection } from "@/components/admin/IstoriaContentSection";
-import { categoriesFor, type HeritageAdminVariant, type HeritageCategory } from "@/components/HeritageItemForm";
+import { categoriesFor, categoryRoute, type HeritageAdminVariant, type HeritageCategory } from "@/lib/heritage-categories";
 
 type AdminHeritageItem = {
   id: string;
-  category: string;
+  category: HeritageCategory;
   slug: string;
   title: string;
   sort_order: number;
@@ -114,13 +114,6 @@ export function HeritagePage({ variant = "general" }: { variant?: HeritageAdminV
     }
   }
 
-  const detailRouteFor: Record<string, "/istoria-ploiestiului" | "/personalitati" | "/arhiva" | "/"> = {
-    locuri_disparute: "/istoria-ploiestiului",
-    oameni_povesti: "/personalitati",
-    documente_arhiva: "/arhiva",
-    poveste_din_oras: "/",
-  };
-
   if (checkingAdmin) {
     return <div className="p-8 text-muted-foreground">{t("admin.loading")}</div>;
   }
@@ -189,7 +182,7 @@ export function HeritagePage({ variant = "general" }: { variant?: HeritageAdminV
                             key={item.id}
                             item={item}
                             displayOrder={index}
-                            detailRoute={detailRouteFor[item.category as HeritageCategory]}
+                            detailRoute={categoryRoute[item.category]}
                             isIstoria={isIstoria}
                             onDelete={() => setPendingDelete({ id: item.id, title: item.title })}
                             t={t}
