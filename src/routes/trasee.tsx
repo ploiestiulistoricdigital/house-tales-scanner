@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { useEffect, useMemo } from "react";
 import { z } from "zod";
@@ -47,13 +48,7 @@ const DESCRIPTION = "Alege un traseu și descoperă pe hartă clădirile istoric
 export const Route = createFileRoute("/trasee")({
   loader: () => fetchBuildings(),
   head: () => ({
-    meta: [
-      { title: "Trasee — Ploieștiul Istoric Digital" },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Trasee — Ploieștiul Istoric Digital" },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-    ],
+    ...pageHead({ title: "Trasee", description: DESCRIPTION }),
     links: [{ rel: "stylesheet", href: leafletCss }],
   }),
   validateSearch: zodValidator(searchSchema),

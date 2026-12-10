@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -11,15 +12,7 @@ export const Route = createFileRoute("/personalitati")({
   // Typing changes the address; that must not fetch the list again each time.
   staleTime: 60_000,
   loader: () => fetchHeritageItems("oameni_povesti"),
-  head: () => ({
-    meta: [
-      { title: "Personalități — Ploieștiul Istoric Digital" },
-      {
-        name: "description",
-        content: "Oameni și povești care au dat identitate orașului Ploiești.",
-      },
-    ],
-  }),
+  head: () => pageHead({ title: "Personalități", description: "Oameni și povești care au dat identitate orașului Ploiești." }),
   component: PersonalitatiPage,
 });
 

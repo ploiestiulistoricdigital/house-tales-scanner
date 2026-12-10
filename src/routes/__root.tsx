@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/page-head";
 import { DEFAULT_LANG, I18nProvider, useT } from "../lib/i18n";
 import { Toaster } from "@/components/ui/sonner";
 import { PUBLIC_SITE_URL } from "../lib/site-url";
@@ -75,14 +76,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ploieștiul Istoric Digital — Memoria orașului în spațiul digital" },
-      { name: "description", content: "Descoperă istoria Ploieștiului prin clădiri, oameni, hărți și documente, într-o călătorie digitală prin trecutul unui oraș cu o moștenire remarcabilă." },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:title", content: "Ploieștiul Istoric Digital — Memoria orașului în spațiul digital" },
-      { name: "twitter:title", content: "Ploieștiul Istoric Digital — Memoria orașului în spațiul digital" },
-      { property: "og:description", content: "Descoperă istoria Ploieștiului prin clădiri, oameni, hărți și documente, într-o călătorie digitală prin trecutul unui oraș cu o moștenire remarcabilă." },
-      { name: "twitter:description", content: "Descoperă istoria Ploieștiului prin clădiri, oameni, hărți și documente, într-o călătorie digitală prin trecutul unui oraș cu o moștenire remarcabilă." },
+      { property: "og:title", content: SITE_TITLE },
+      { name: "twitter:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
       { property: "og:image", content: `${PUBLIC_SITE_URL}/atom-logo.png` },
       { name: "twitter:image", content: `${PUBLIC_SITE_URL}/atom-logo.png` },
     ],

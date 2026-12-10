@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
@@ -43,25 +44,13 @@ async function loadHeritageItem(slug: string): Promise<HeritageItem> {
 export const Route = createFileRoute("/poveste/$slug")({
   loader: ({ params }) => loadHeritageItem(params.slug),
   head: ({ loaderData }) => {
-    if (!loaderData) {
-      return { meta: [{ title: "Pagina nu a fost găsită" }, { name: "robots", content: "noindex" }] };
-    }
-    const desc = loaderData.description ?? undefined;
-    return {
-      meta: [
-        { title: `${loaderData.title} — Ploieștiul Istoric Digital` },
-        ...(desc ? [{ name: "description", content: desc }] : []),
-        { property: "og:title", content: loaderData.title },
-        ...(desc ? [{ property: "og:description", content: desc }] : []),
-        { property: "og:type", content: "article" },
-        ...(loaderData.image_url
-          ? [
-              { property: "og:image", content: loaderData.image_url },
-              { name: "twitter:image", content: loaderData.image_url },
-            ]
-          : []),
-      ],
-    };
+    if (!loaderData) return pageHead({ title: "Pagina nu a fost găsită", noindex: true });
+    return pageHead({
+      title: loaderData.title,
+      description: loaderData.description,
+      image: loaderData.image_url,
+      type: "article",
+    });
   },
   component: HeritageItemPage,
   notFoundComponent: NotFoundView,

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { HeritageListPage, fetchHeritageItems } from "@/components/HeritageListPage";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -31,15 +32,7 @@ export const Route = createFileRoute("/istoria-ploiestiului")({
     items: await fetchHeritageItems("locuri_disparute"),
     article: await fetchIstoriaArticle(),
   }),
-  head: () => ({
-    meta: [
-      { title: "Istoria Ploieștiului — Ploieștiul Istoric Digital" },
-      {
-        name: "description",
-        content: "Istoria Ploieștiului, fotografii și povești ale unor locuri și clădiri care nu mai există.",
-      },
-    ],
-  }),
+  head: () => pageHead({ title: "Istoria Ploieștiului", description: "Istoria Ploieștiului, fotografii și povești ale unor locuri și clădiri care nu mai există." }),
   component: IstoriaPloiestiuluiPage,
 });
 
