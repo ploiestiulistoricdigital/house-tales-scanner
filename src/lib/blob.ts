@@ -1,0 +1,15 @@
+/** The bytes of a blob as base64, without the `data:` prefix. */
+export async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+/** A blob as a `data:` URL. */
+export async function blobToDataUrl(blob: Blob): Promise<string> {
+  return `data:${blob.type || "application/octet-stream"};base64,${await blobToBase64(blob)}`;
+}

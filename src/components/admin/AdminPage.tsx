@@ -9,7 +9,8 @@ import { useState } from "react";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "sonner";
-import { PUBLIC_SITE_URL } from "@/lib/site-url";
+import { blobToBase64, blobToDataUrl } from "@/lib/blob";
+import { buildingUrl, qrImageUrl } from "@/lib/building-url";
 
 export function AdminPage() {
   const navigate = useNavigate();
@@ -54,7 +55,7 @@ export function AdminPage() {
 
 
   function copyUrl(slug: string) {
-    const url = `${window.location.origin}/b/${slug}`;
+    const url = buildingUrl(slug);
     navigator.clipboard.writeText(url);
     setCopied(slug);
     setTimeout(() => setCopied(null), 1500);
@@ -72,38 +73,16 @@ export function AdminPage() {
           "https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts/hinted/ttf/NotoSans/NotoSans-Regular.ttf",
         bold: "https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts/hinted/ttf/NotoSans/NotoSans-Bold.ttf",
       };
-      const toBase64 = async (url: string) => {
-        const res = await fetch(url);
-        const buf = await res.arrayBuffer();
-        let binary = "";
-        const bytes = new Uint8Array(buf);
-        const chunk = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunk) {
-          binary += String.fromCharCode.apply(
-            null,
-            Array.from(bytes.subarray(i, i + chunk)),
-          );
-        }
-        return btoa(binary);
-      };
+      const toBase64 = async (url: string) => blobToBase64(await (await fetch(url)).blob());
 
       const [fontNormal, fontBold, qrDataUrls] = await Promise.all([
         toBase64(fontUrls.normal),
         toBase64(fontUrls.bold),
         Promise.allSettled(
           buildings.map(async (b) => {
-            const src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&format=png&data=${encodeURIComponent(
-              `${PUBLIC_SITE_URL}/b/${b.slug}`,
-            )}`;
-            const res = await fetch(src);
+            const res = await fetch(qrImageUrl(b.slug, "list"));
             if (!res.ok) throw new Error(`QR fetch failed with status ${res.status}`);
-            const blob = await res.blob();
-            return await new Promise<string>((resolve, reject) => {
-              const r = new FileReader();
-              r.onload = () => resolve(r.result as string);
-              r.onerror = reject;
-              r.readAsDataURL(blob);
-            });
+            return await blobToDataUrl(await res.blob());
           }),
         ).then((results) =>
           results.map((r, i) => {

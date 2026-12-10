@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Mail, Paperclip, X } from "lucide-react";
+import { blobToBase64 } from "@/lib/blob";
 import { useI18n } from "@/lib/i18n";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -84,18 +85,6 @@ type Status = "idle" | "sending" | "sent";
 const MAX_ATTACHMENT_MB = 4;
 const MAX_ATTACHMENT_BYTES = MAX_ATTACHMENT_MB * 1024 * 1024;
 
-function readFileAsBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      resolve(result.replace(/^data:[^,]*,/, ""));
-    };
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
-
 function ContactForm() {
   const { t } = useI18n();
   const sendMessage = useServerFn(sendContactMessage);
@@ -126,7 +115,7 @@ function ContactForm() {
     setError(null);
     try {
       const attachment = file
-        ? { filename: file.name, contentType: file.type || undefined, base64: await readFileAsBase64(file) }
+        ? { filename: file.name, contentType: file.type || undefined, base64: await blobToBase64(file) }
         : undefined;
       await sendMessage({ data: { name, email, message, honeypot, attachment } });
       setStatus("sent");
