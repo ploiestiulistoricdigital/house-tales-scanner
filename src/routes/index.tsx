@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, ChevronLeft, ChevronRight, FileText, Landmark, ScrollText, Users, Compass } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -97,21 +98,6 @@ async function loadHomeData() {
   return { stories, heritageImages, antitezaPairs };
 }
 
-function pick(
-  lang: string,
-  ro: string | null | undefined,
-  en: string | null | undefined,
-  fr: string | null | undefined,
-): string | null {
-  const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
-  const r = clean(ro);
-  const e = clean(en);
-  const f = clean(fr);
-  if (lang === "en") return e ?? r ?? f ?? null;
-  if (lang === "fr") return f ?? r ?? e ?? null;
-  return r ?? e ?? f ?? null;
-}
-
 const PARTNERS = [
   { name: "Primăria Ploiești", src: "/partners/primaria-ploiesti.jpg", href: "https://ploiesti.ro/" },
   { name: "Consiliul Județean Prahova", src: "/partners/consiliul-judetean-prahova.jpg", href: "https://cjph.ro/" },
@@ -199,9 +185,9 @@ function Home() {
       to: "/arhiva" as const,
     },
   ];
-  const storyTitle = story ? pick(lang, story.title, story.title_en, story.title_fr) ?? story.title : null;
+  const storyTitle = story ? localized(story, "title", lang) ?? story.title : null;
   const storyExcerpt = story
-    ? toPlainText(pick(lang, story.description, story.description_en, story.description_fr) ?? "") || null
+    ? toPlainText(localized(story, "description", lang) ?? "") || null
     : null;
 
   return (
@@ -351,10 +337,10 @@ function Home() {
               key={antitezaPair.id}
               beforeSrc={antitezaPair.before_image_url}
               beforeLabel={t("landing.compare.then")}
-              beforeCaption={pick(lang, antitezaPair.before_caption, antitezaPair.before_caption_en, antitezaPair.before_caption_fr)}
+              beforeCaption={localized(antitezaPair, "before_caption", lang)}
               afterSrc={antitezaPair.after_image_url}
               afterLabel={t("landing.compare.now")}
-              afterCaption={pick(lang, antitezaPair.after_caption, antitezaPair.after_caption_en, antitezaPair.after_caption_fr)}
+              afterCaption={localized(antitezaPair, "after_caption", lang)}
             />
           </div>
         </section>

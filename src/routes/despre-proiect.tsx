@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
@@ -39,21 +40,6 @@ function RichBlock({ value, className }: { value: string; className?: string }) 
   return <div className={`${className ?? ""} whitespace-pre-line`}>{value}</div>;
 }
 
-function pick(
-  lang: string,
-  ro: string | null | undefined,
-  en: string | null | undefined,
-  fr: string | null | undefined,
-): string | null {
-  const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
-  const r = clean(ro);
-  const e = clean(en);
-  const f = clean(fr);
-  if (lang === "en") return e ?? r ?? f ?? null;
-  if (lang === "fr") return f ?? r ?? e ?? null;
-  return r ?? e ?? f ?? null;
-}
-
 async function loadAboutPage(): Promise<{ content: AboutContent | null; team: TeamMember[] }> {
   const [contentRes, teamRes] = await Promise.all([
     supabase.from("about_content").select("*").eq("id", 1).maybeSingle(),
@@ -85,12 +71,12 @@ function DespreProiect() {
   const { content, team } = Route.useLoaderData();
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const selectedName = selectedMember
-    ? (pick(lang, selectedMember.name, selectedMember.name_en, selectedMember.name_fr) ?? selectedMember.name)
+    ? (localized(selectedMember, "name", lang) ?? selectedMember.name)
     : null;
-  const selectedRole = selectedMember ? pick(lang, selectedMember.role, selectedMember.role_en, selectedMember.role_fr) : null;
+  const selectedRole = selectedMember ? localized(selectedMember, "role", lang) : null;
 
-  const title = content ? pick(lang, content.title, content.title_en, content.title_fr) : null;
-  const description = content ? pick(lang, content.description, content.description_en, content.description_fr) : null;
+  const title = content ? localized(content, "title", lang) : null;
+  const description = content ? localized(content, "description", lang) : null;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -127,7 +113,7 @@ function DespreProiect() {
             </div>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-10">
               {team.map((member) => {
-                const name = pick(lang, member.name, member.name_en, member.name_fr) ?? member.name;
+                const name = localized(member, "name", lang) ?? member.name;
                 return (
                   <button
                     key={member.id}

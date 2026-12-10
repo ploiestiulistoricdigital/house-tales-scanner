@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, MapPin, Calendar, User } from "lucide-react";
 import { useState } from "react";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { PlaceLink } from "@/components/PlaceLink";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -31,21 +32,6 @@ type Building = {
   history_fr: string | null;
   cover_image_url: string | null;
 };
-
-function pick(
-  lang: string,
-  ro: string | null | undefined,
-  en: string | null | undefined,
-  fr: string | null | undefined,
-): string | null {
-  const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
-  const r = clean(ro);
-  const e = clean(en);
-  const f = clean(fr);
-  if (lang === "en") return e ?? r ?? f ?? null;
-  if (lang === "fr") return f ?? r ?? e ?? null;
-  return r ?? e ?? f ?? null;
-}
 
 type Img = { id: string; image_url: string; caption: string | null; caption_en: string | null; caption_fr: string | null };
 
@@ -141,12 +127,12 @@ function BuildingPage() {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const { t, lang } = useI18n();
 
-  const name = pick(lang, building.name, building.name_en, building.name_fr) ?? building.name;
-  const address = pick(lang, building.address, building.address_en, building.address_fr);
+  const name = localized(building, "name", lang) ?? building.name;
+  const address = localized(building, "address", lang);
   // A Location without any written address still needs something to click.
   const placeLabel = address ?? (building.location ? t("building.viewOnMap") : null);
-  const shortDesc = pick(lang, building.short_description, building.short_description_en, building.short_description_fr);
-  const history = pick(lang, building.history, building.history_en, building.history_fr);
+  const shortDesc = localized(building, "short_description", lang);
+  const history = localized(building, "history", lang);
 
   return (
     <div className="min-h-screen">
@@ -279,7 +265,7 @@ function BuildingPage() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {images.map((img: Img) => {
-                const cap = pick(lang, img.caption, img.caption_en, img.caption_fr);
+                const cap = localized(img, "caption", lang);
                 return (
                   <div key={img.id} className="flex flex-col">
                     <button

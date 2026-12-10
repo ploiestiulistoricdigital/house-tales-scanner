@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ScrollText, Search, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Input } from "@/components/ui/input";
@@ -21,21 +22,6 @@ export type HeritageItemSummary = {
   description_fr: string | null;
   image_url: string | null;
 };
-
-export function pick(
-  lang: string,
-  ro: string | null | undefined,
-  en: string | null | undefined,
-  fr: string | null | undefined,
-): string | null {
-  const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
-  const r = clean(ro);
-  const e = clean(en);
-  const f = clean(fr);
-  if (lang === "en") return e ?? r ?? f ?? null;
-  if (lang === "fr") return f ?? r ?? e ?? null;
-  return r ?? e ?? f ?? null;
-}
 
 export async function fetchHeritageItems(category: HeritageCategory): Promise<HeritageItemSummary[] | null> {
   const { data, error } = await supabase
@@ -79,9 +65,9 @@ export function HeritageListPage({
     () =>
       (items ?? []).map((item) => ({
         ...item,
-        name: pick(lang, item.title, item.title_en, item.title_fr) ?? item.title,
+        name: localized(item, "title", lang) ?? item.title,
         text: toPlainText(
-          pick(lang, item.description, item.description_en, item.description_fr) ?? "",
+          localized(item, "description", lang) ?? "",
         ),
       })),
     [items, lang],
