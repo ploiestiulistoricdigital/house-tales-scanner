@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ImageUploader } from "@/components/ImageUploader";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { useI18n } from "@/lib/i18n";
-import { translateText } from "@/lib/translate.functions";
-import { chunkRichText, sanitizeRichText, toEditableHtml } from "@/lib/rich-text";
+import { useTranslateField } from "@/lib/use-translate-field";
+import { toEditableHtml } from "@/lib/rich-text";
 
 export type TeamMemberFormValues = {
   name: string;
@@ -60,7 +59,7 @@ export function TeamMemberForm({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [attempted, setAttempted] = useState(false);
   const [translating, setTranslating] = useState<null | { field: TranslatableField; target: "en" | "fr" }>(null);
-  const translate = useServerFn(translateText);
+  const { translateField: translateValue } = useTranslateField();
 
   function set<K extends keyof TeamMemberFormValues>(k: K, val: TeamMemberFormValues[K]) {
     setV((p) => {
@@ -81,9 +80,7 @@ export function TeamMemberForm({
     }
     setTranslating({ field, target });
     try {
-      const chunks = chunkRichText(source);
-      const results = await Promise.all(chunks.map((chunk) => translate({ data: { text: chunk, target } })));
-      const translated = sanitizeRichText(results.map((r) => r.text).join("\n\n"));
+      const translated = await translateValue(source, target, { rich: true });
       set(fieldKey(field, target), translated);
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));

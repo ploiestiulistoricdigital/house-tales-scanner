@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ImageGalleryField } from "@/components/ImageGalleryField";
 import { ImageUploader } from "@/components/ImageUploader";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { useI18n } from "@/lib/i18n";
-import { translateText } from "@/lib/translate.functions";
-import { chunkText } from "@/lib/text-chunks";
-import { chunkRichText, sanitizeRichText, toEditableHtml } from "@/lib/rich-text";
+import { useTranslateField } from "@/lib/use-translate-field";
+import { SLUG_RE, slugify } from "@/lib/slug";
+import { toEditableHtml } from "@/lib/rich-text";
 
 export const HERITAGE_CATEGORIES = [
   "locuri_disparute",
@@ -42,18 +41,6 @@ export type HeritageItemFormValues = {
   images: string[];
   sort_order: number;
 };
-
-export function slugify(input: string) {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 100);
-}
-
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type TranslatableField = "title" | "description";
 type FormLang = "ro" | "en" | "fr";
@@ -111,53 +98,23 @@ export function HeritageItemForm({
   );
   const [fillingFr, setFillingFr] = useState(false);
   const [fillingEn, setFillingEn] = useState(false);
-  const translate = useServerFn(translateText);
-
-  async function translateLong(text: string, target: FormLang, rich: boolean): Promise<string> {
-    const chunks = rich ? chunkRichText(text) : chunkText(text);
-    if (chunks.length <= 1) {
-      const res = await translate({ data: { text, target } });
-      return rich ? sanitizeRichText(res.text) : res.text;
-    }
-    const results: string[] = new Array(chunks.length);
-    let next = 0;
-    async function worker() {
-      while (next < chunks.length) {
-        const i = next++;
-        const res = await translate({ data: { text: chunks[i], target } });
-        results[i] = res.text;
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, worker));
-    const joined = results.join("\n\n");
-    return rich ? sanitizeRichText(joined) : joined;
-  }
+  const { translateField, fillLanguage } = useTranslateField();
 
   async function handleFillLang(target: "fr" | "en") {
-    const fields: TranslatableField[] = ["title", "description"];
-    const otherLang: FormLang = target === "fr" ? "en" : "fr";
+    const fields = (["title", "description"] as TranslatableField[]).map((name) => ({ name, rich: RICH_TEXT_FIELDS.includes(name) }));
     const setBusy = target === "fr" ? setFillingFr : setFillingEn;
     setBusy(true);
-    let filled = 0;
-    let skipped = 0;
     try {
-      for (const field of fields) {
-        const ro = String(v[fieldKey(field, "ro")] ?? "").trim();
-        const other = String(v[fieldKey(field, otherLang)] ?? "").trim();
-        const source: FormLang | null = ro ? "ro" : other ? otherLang : null;
-        if (!source) {
-          skipped++;
-          continue;
-        }
-        const text = source === "ro" ? ro : other;
-        try {
-          const translated = await translateLong(text, target, RICH_TEXT_FIELDS.includes(field));
-          setV((p) => ({ ...p, [fieldKey(field, target)]: translated }));
-          filled++;
-        } catch (e: any) {
-          toast.error(e?.message ?? t("translate.error"));
-        }
-      }
+      const { results, errors, filled, skipped } = await fillLanguage({
+        fields,
+        read: (field, lang) => String(v[fieldKey(field as TranslatableField, lang)] ?? ""),
+        target,
+      });
+      setV((p) => ({
+        ...p,
+        ...Object.fromEntries(results.map((r) => [fieldKey(r.field as TranslatableField, target), r.text])),
+      }));
+      for (const e of errors) toast.error(e.message ?? t("translate.error"));
       const doneKey = target === "fr" ? "translate.fillFr.done" : "translate.fillEn.done";
       if (filled > 0) toast.success(t(doneKey, { n: filled }));
       else if (skipped === fields.length) toast.error(t("translate.empty"));
@@ -179,7 +136,7 @@ export function HeritageItemForm({
     }
     setTranslating({ field, source, target });
     try {
-      const translated = await translateLong(text, target, RICH_TEXT_FIELDS.includes(field));
+      const translated = await translateField(text, target, { rich: RICH_TEXT_FIELDS.includes(field) });
       setV((p) => ({ ...p, [destKey]: translated }));
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));

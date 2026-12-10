@@ -12,7 +12,7 @@ import {
   updateBuildingImage,
   deleteBuildingImage,
 } from "@/lib/buildings.functions";
-import { translateText } from "@/lib/translate.functions";
+import { useTranslateField } from "@/lib/use-translate-field";
 import {
   ARCHITECT_IDS_EMBED,
   TAG_IDS_EMBED,
@@ -31,7 +31,7 @@ export function EditBuildingPage({ id }: { id: string }) {
   const addImg = useServerFn(addBuildingImage);
   const updImg = useServerFn(updateBuildingImage);
   const delImg = useServerFn(deleteBuildingImage);
-  const translate = useServerFn(translateText);
+  const { translateField } = useTranslateField();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingDeleteImg, setPendingDeleteImg] = useState<string | null>(null);
@@ -157,9 +157,9 @@ export function EditBuildingPage({ id }: { id: string }) {
     }
     setTranslatingNew(target);
     try {
-      const res = await translate({ data: { text: source, target } });
-      if (target === "en") setNewImgCaptionEn(res.text);
-      else setNewImgCaptionFr(res.text);
+      const translated = await translateField(source, target, { rich: false });
+      if (target === "en") setNewImgCaptionEn(translated);
+      else setNewImgCaptionFr(translated);
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));
     } finally {
@@ -204,9 +204,9 @@ export function EditBuildingPage({ id }: { id: string }) {
     }
     setTranslatingEdit(target);
     try {
-      const res = await translate({ data: { text: source, target } });
-      if (target === "en") setEditEn(res.text);
-      else setEditFr(res.text);
+      const translated = await translateField(source, target, { rich: false });
+      if (target === "en") setEditEn(translated);
+      else setEditFr(translated);
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));
     } finally {

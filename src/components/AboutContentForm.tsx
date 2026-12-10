@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
-import { translateText } from "@/lib/translate.functions";
-import { chunkText } from "@/lib/text-chunks";
+import { useTranslateField } from "@/lib/use-translate-field";
 import { ImageGalleryField } from "@/components/ImageGalleryField";
 import { RichTextEditor } from "@/components/RichTextEditor";
-import { chunkRichText, sanitizeRichText, toEditableHtml } from "@/lib/rich-text";
+import { toEditableHtml } from "@/lib/rich-text";
 
 export type AboutContentFormValues = {
   title: string;
@@ -48,30 +46,10 @@ export function AboutContentForm({
   const { t } = useI18n();
   const [v, setV] = useState<AboutContentFormValues>(initial);
   const [translating, setTranslating] = useState<null | { field: Field; lang: FormLang }>(null);
-  const translate = useServerFn(translateText);
+  const { translateField } = useTranslateField();
 
   function set<K extends keyof AboutContentFormValues>(k: K, val: AboutContentFormValues[K]) {
     setV((p) => ({ ...p, [k]: val }));
-  }
-
-  async function translateLong(text: string, target: FormLang, rich: boolean): Promise<string> {
-    const chunks = rich ? chunkRichText(text) : chunkText(text);
-    if (chunks.length <= 1) {
-      const res = await translate({ data: { text, target } });
-      return rich ? sanitizeRichText(res.text) : res.text;
-    }
-    const results: string[] = new Array(chunks.length);
-    let next = 0;
-    async function worker() {
-      while (next < chunks.length) {
-        const i = next++;
-        const res = await translate({ data: { text: chunks[i], target } });
-        results[i] = res.text;
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, worker));
-    const joined = results.join("\n\n");
-    return rich ? sanitizeRichText(joined) : joined;
   }
 
   async function handleTranslate(field: Field, target: FormLang) {
@@ -85,7 +63,7 @@ export function AboutContentForm({
     }
     setTranslating({ field, lang: target });
     try {
-      const translated = await translateLong(source, target, field === "description");
+      const translated = await translateField(source, target, { rich: field === "description" });
       set(fieldKey(field, target), translated);
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));

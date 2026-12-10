@@ -6,22 +6,16 @@ import {
   filterByArchitect,
   orderForTrail,
   resolveArchitectNames,
-  slugifyArchitect,
   yearOf,
   type Architect,
 } from "../src/lib/architects.ts";
+import { slugify } from "../src/lib/slug.ts";
 
 const arch = (id: string, name: string): Architect => ({
   id,
   name,
-  slug: slugifyArchitect(name),
+  slug: slugify(name),
   personality_id: null,
-});
-
-test("slugifyArchitect drops diacritics, dots and case", () => {
-  assert.equal(slugifyArchitect("Toma T. Socolescu"), "toma-t-socolescu");
-  assert.equal(slugifyArchitect("Ioan Oprișescu"), "ioan-oprisescu");
-  assert.equal(slugifyArchitect("  Șmina  "), "smina");
 });
 
 test("yearOf reads the first four-digit year, else null", () => {

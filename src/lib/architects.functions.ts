@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/require-admin";
-import { slugifyArchitect } from "@/lib/architects";
+import { slugify } from "@/lib/slug";
 
 const architectInput = z.object({
   name: z.string().trim().min(1).max(120),
@@ -16,7 +16,7 @@ function architectError(error: { code?: string; message: string }) {
 
 /** A name with no letters or digits has no slug, so it cannot be an Architect. */
 function slugOf(name: string) {
-  const slug = slugifyArchitect(name);
+  const slug = slugify(name);
   if (!slug) throw new Error("ARCHITECT_NAME_INVALID");
   return slug;
 }

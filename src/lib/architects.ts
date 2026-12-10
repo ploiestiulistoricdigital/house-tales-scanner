@@ -6,15 +6,6 @@ import { matchNames } from "./building-relations";
 
 export { ARCHITECT_COLUMNS } from "./building-relations";
 
-const fold = (s: string) =>
-  s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLocaleLowerCase("ro");
-
-export function slugifyArchitect(name: string): string {
-  return fold(name)
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 export function sortArchitects<A extends { name: string }>(list: A[], lang: string): A[] {
   return [...list].sort((a, b) => a.name.localeCompare(b.name, lang));
 }

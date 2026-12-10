@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ImageUploader } from "@/components/ImageUploader";
 import { useI18n } from "@/lib/i18n";
-import { translateText } from "@/lib/translate.functions";
+import { useTranslateField } from "@/lib/use-translate-field";
 
 export type AntitezaPairFormValues = {
   before_image_url: string;
@@ -58,7 +57,7 @@ export function AntitezaPairForm({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [attempted, setAttempted] = useState(false);
   const [translating, setTranslating] = useState<null | `${Side}:${FormLang}`>(null);
-  const translate = useServerFn(translateText);
+  const { translateField } = useTranslateField();
 
   function set<K extends keyof AntitezaPairFormValues>(k: K, val: AntitezaPairFormValues[K]) {
     setV((p) => {
@@ -78,8 +77,7 @@ export function AntitezaPairForm({
     }
     setTranslating(`${side}:${target}`);
     try {
-      const res = await translate({ data: { text: source, target } });
-      set(captionKey(side, target), res.text);
+      set(captionKey(side, target), await translateField(source, target, { rich: false }));
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));
     } finally {
