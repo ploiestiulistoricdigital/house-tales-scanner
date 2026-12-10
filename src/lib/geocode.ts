@@ -2,13 +2,13 @@
 // OpenStreetMap's Nominatim. Server and script use only: visitors' browsers
 // never call it. https://operations.osmfoundation.org/policies/nominatim/
 import { normalizeLocation } from "./location";
+import { fold } from "./fold";
 
 const ENDPOINT = "https://nominatim.openstreetmap.org/search";
 const USER_AGENT = "ploiestiulistoricdigital/1.0 (+https://ploiestiulistoricdigital.ro)";
 // A result this broad would put the marker in the middle of nowhere in particular.
 const TOO_BROAD = ["city", "town", "municipality", "county", "state", "country", "postcode"];
 
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const STREET =
   /^(str|strada|bd|bld|b-dul|bulevardul|calea|șos|sos|șoseaua|soseaua|piața|piata|p-ța|aleea|intrarea|splaiul)\.?(?=\s|$)/i;
 const ABBREVIATIONS: [RegExp, string][] = [

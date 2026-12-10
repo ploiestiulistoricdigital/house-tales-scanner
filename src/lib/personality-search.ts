@@ -1,4 +1,6 @@
 // Pure search over Personalities: their names and plain-text biographies.
+import { fold } from "./fold";
+
 
 export type Segment = { text: string; match: boolean };
 export type SearchResult<P> = { item: P; fragment: Segment[] | null };
@@ -6,12 +8,6 @@ export type SearchResult<P> = { item: P; fragment: Segment[] | null };
 /** Characters kept before and after the match: it must show within two lines of a card. */
 const BEFORE = 30;
 const AFTER = 130;
-
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
 
 type Word = { start: number; end: number; folded: string };
 

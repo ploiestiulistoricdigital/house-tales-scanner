@@ -1,4 +1,6 @@
 // Pure rules for where a Trail's Buildings go on the map.
+import { fold } from "./fold";
+
 
 export type Placeable = { location: string | null; approximate_location: string | null };
 export type Point = { lat: number; lng: number; approximate: boolean };
@@ -35,7 +37,7 @@ export type TrailIcon = "church" | "house" | "monument" | "pin";
 
 /** The marker icon for a Tag, going by its Romanian name. */
 export function trailIcon(tagName: string): TrailIcon {
-  const name = tagName.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+  const name = fold(tagName).trim();
   if (name.startsWith("biseric")) return "church";
   if (/^cas[ae]\b/.test(name)) return "house";
   if (name.startsWith("monument")) return "monument";

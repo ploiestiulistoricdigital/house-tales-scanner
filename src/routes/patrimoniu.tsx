@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { MapPin, Landmark, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { localized } from "@/lib/localized";
+import { fold } from "@/lib/fold";
+import { getPageNumbers } from "@/lib/pagination";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TagChips } from "@/components/TagChips";
@@ -20,24 +22,9 @@ const searchSchema = z.object({
   tag: fallback(z.string(), "").optional(),
 });
 
-type BuildingSummary = {
-  id: string;
-  slug: string;
-  name: string;
-  name_en: string | null;
-  name_fr: string | null;
-  address: string | null;
-  address_en: string | null;
-  address_fr: string | null;
-  short_description: string | null;
-  short_description_en: string | null;
-  short_description_fr: string | null;
-  cover_image_url: string | null;
-  year_built: string | null;
-  tags: Tag[];
-};
+type BuildingSummary = NonNullable<Awaited<ReturnType<typeof fetchBuildings>>>[number];
 
-async function fetchBuildings(): Promise<BuildingSummary[] | null> {
+async function fetchBuildings() {
   const { data, error } = await supabase
     .from("buildings")
     .select(
@@ -76,41 +63,16 @@ export const Route = createFileRoute("/patrimoniu")({
 
 const PER_PAGE_OPTIONS = [6, 9, 12, 15];
 
-// Diacritic-insensitive matching (e.g. typing "Casa" should also match
-// "Căsuța…") — NFD-decompose accented letters into base + combining mark,
-// then strip the combining marks.
-function normalizeSearchText(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-function getPageNumbers(current: number, total: number): (number | string)[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  const items: (number | string)[] = [1];
-  if (current > 3) items.push("...");
-  else items.push(2);
-  const start = Math.max(2, current - 1);
-  const end = Math.min(total - 1, current + 1);
-  for (let i = start; i <= end; i++) items.push(i);
-  if (current < total - 2) items.push("...");
-  else if (total - 1 > current) items.push(total - 1);
-  if (!items.includes(total)) items.push(total);
-  return [...new Set(items)];
-}
-
 function BuildingSearch({ buildings }: { buildings: BuildingSummary[] }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
   const matches = useMemo(() => {
-    const q = normalizeSearchText(query);
+    const q = fold(query).trim();
     if (!q) return [];
     return buildings
-      .filter((b) => normalizeSearchText(localized(b, "name", lang) ?? b.name).includes(q))
+      .filter((b) => fold(localized(b, "name", lang) ?? b.name).includes(q))
       .slice(0, 8);
   }, [buildings, lang, query]);
 
