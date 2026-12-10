@@ -436,7 +436,7 @@ function Home() {
           </h2>
           <p className="mt-4 text-foreground/80 font-serif leading-relaxed">{t("landing.map.lead")}</p>
           <Link
-            to="/harti"
+            to="/trasee"
             className="mt-8 inline-flex items-center gap-2 justify-center min-h-11 px-5 py-2.5 rounded-md border border-primary/60 text-primary text-sm font-medium uppercase tracking-wider hover:bg-primary/10 transition-colors"
           >
             {t("landing.map.cta")}
