@@ -6,18 +6,15 @@ import { toast } from "sonner";
 import { saveQrExport } from "@/lib/qr-exports.functions";
 import { QrExportHistory } from "@/components/QrExportHistory";
 import { useI18n } from "@/lib/i18n";
-import { PUBLIC_SITE_URL } from "@/lib/site-url";
+import { blobToBase64, blobToDataUrl } from "@/lib/blob";
+import { buildingUrl, qrImageUrl } from "@/lib/building-url";
 
 export function QrCodePreview({ slug, buildingId }: { slug: string; buildingId?: string }) {
   const { t } = useI18n();
   const cleaned = slug.trim();
-  const url = cleaned ? `${PUBLIC_SITE_URL}/b/${cleaned}` : "";
-  const qrSrc = url
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(url)}`
-    : "";
-  const hiResSrc = url
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&format=png&data=${encodeURIComponent(url)}`
-    : "";
+  const url = cleaned ? buildingUrl(cleaned) : "";
+  const qrSrc = cleaned ? qrImageUrl(cleaned, "preview") : "";
+  const hiResSrc = cleaned ? qrImageUrl(cleaned, "print") : "";
   const [busy, setBusy] = useState<null | "png" | "pdf">(null);
   const save = useServerFn(saveQrExport);
   const qc = useQueryClient();
@@ -147,21 +144,5 @@ function triggerDownload(blob: Blob, filename: string) {
 
 async function fetchAsDataUrl(src: string): Promise<string> {
   const res = await fetch(src);
-  const blob = await res.blob();
-  return await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function blobToBase64(blob: Blob): Promise<string> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result as string);
-    r.onerror = reject;
-    r.readAsDataURL(blob);
-  });
-  return dataUrl.split(",")[1] ?? "";
+  return blobToDataUrl(await res.blob());
 }

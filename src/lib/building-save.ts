@@ -8,7 +8,7 @@ import { approximateLocationPatch, lookupPoint } from "./geocode";
 import { LOCATION_ERROR, normalizeLocation } from "./location";
 import { RICH_FIELDS } from "./rich-fields";
 import { sanitizeRichFields } from "./rich-text";
-import { PUBLIC_SITE_URL } from "./site-url";
+import { qrImageUrl } from "./building-url";
 
 type BuildingInsert = Database["public"]["Tables"]["buildings"]["Insert"];
 export type BuildingRow = Database["public"]["Tables"]["buildings"]["Row"];
@@ -63,9 +63,7 @@ export type BuildingSaveDeps = {
 };
 
 export function qrUrlFor(slug: string) {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&format=png&data=${encodeURIComponent(
-    `${PUBLIC_SITE_URL}/b/${slug}`,
-  )}`;
+  return qrImageUrl(slug, "print");
 }
 
 /** The columns to write for the fields given, with the rules applied. */
