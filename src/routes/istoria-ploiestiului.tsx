@@ -3,7 +3,7 @@ import { HeritageListPage, fetchHeritageItems } from "@/components/HeritageListP
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { localized } from "@/lib/localized";
-import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
+import { RICH_BODY_CLASS, RichText } from "@/components/RichText";
 
 type IstoriaArticle = {
   title: string;
@@ -54,22 +54,7 @@ function IstoriaArticleView({ article }: { article: IstoriaArticle }) {
       <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight">
         {title || t("istoria.article.title")}
       </h1>
-      {description &&
-        (looksLikeHtml(description) ? (
-          <div
-            className="rich-text-content mt-6 max-w-none font-serif text-foreground text-lg sm:text-xl leading-[1.7]"
-            dangerouslySetInnerHTML={{ __html: sanitizeRichText(description) }}
-          />
-        ) : (
-          <div className="rich-text-content mt-6 max-w-none font-serif text-foreground text-lg sm:text-xl leading-[1.7]">
-            {description
-              .split(/\n\s*\n/)
-              .filter(Boolean)
-              .map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
-          </div>
-        ))}
+      {description && <RichText value={description} className={`${RICH_BODY_CLASS} mt-6`} />}
       {article.images.length > 0 && (
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {article.images.map((url) => (
