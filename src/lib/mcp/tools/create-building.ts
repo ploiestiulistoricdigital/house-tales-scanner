@@ -2,10 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { locationInput, safeImageUrl } from "./validation";
-import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
 import { architectsInput, findArchitectIds } from "./architect-helpers";
-import { approximateLocationPatch } from "../../geocode";
+import { createBuilding, supabaseBuildingStore } from "../../building-save";
 
 export default defineTool({
   name: "create_building",
@@ -54,32 +53,23 @@ export default defineTool({
       return { content: [{ type: "text", text: foundArchitects.error }], isError: true };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const approximate = await approximateLocationPatch(input.address, null);
-    const { data, error } = await supabaseAdmin
-      .from("buildings")
-      .insert({ ...input, ...approximate, location: location && normalizeLocation(location) })
-      .select()
-      .single();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    if (found.ids) {
-      const { error: tagError } = await supabaseAdmin.rpc("set_building_tags", {
-        p_building_id: data.id,
-        p_tag_ids: found.ids,
-      });
-      if (tagError) {
-        const text = `Clădirea a fost creată (id: ${data.id}), dar etichetele nu au fost salvate: ${tagError.message}`;
-        return { content: [{ type: "text", text }], isError: true };
-      }
+    let saved;
+    try {
+      saved = await createBuilding(
+        { store: supabaseBuildingStore(supabaseAdmin) },
+        { ...input, location, tagIds: found.ids, architectIds: foundArchitects.ids },
+      );
+    } catch (error) {
+      return { content: [{ type: "text", text: (error as Error).message }], isError: true };
     }
-    if (foundArchitects.ids) {
-      const { error: architectError } = await supabaseAdmin.rpc("set_building_architects", {
-        p_building_id: data.id,
-        p_architect_ids: foundArchitects.ids,
-      });
-      if (architectError) {
-        const text = `Clădirea a fost creată (id: ${data.id}), dar arhitecții nu au fost salvați: ${architectError.message}`;
-        return { content: [{ type: "text", text }], isError: true };
-      }
+    const { building: data, failed } = saved;
+    if (failed.tags) {
+      const text = `Clădirea a fost creată (id: ${data.id}), dar etichetele nu au fost salvate: ${failed.tags}`;
+      return { content: [{ type: "text", text }], isError: true };
+    }
+    if (failed.architects) {
+      const text = `Clădirea a fost creată (id: ${data.id}), dar arhitecții nu au fost salvați: ${failed.architects}`;
+      return { content: [{ type: "text", text }], isError: true };
     }
     return {
       content: [{ type: "text", text: `Clădirea "${data.name}" a fost creată (id: ${data.id}).` }],

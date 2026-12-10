@@ -2,10 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { locationInput, safeImageUrl } from "./validation";
-import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
 import { architectsInput, findArchitectIds } from "./architect-helpers";
-import { approximateLocationPatch } from "../../geocode";
+import { supabaseBuildingStore, updateBuilding } from "../../building-save";
 
 export default defineTool({
   name: "update_building",
@@ -26,8 +25,6 @@ export default defineTool({
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   handler: async ({ id, tags, architects, location, ...rest }, ctx) => {
-    // An empty location removes the stored one.
-    const updates = location === undefined ? rest : { ...rest, location: normalizeLocation(location) };
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Neautentificat." }], isError: true };
     const supabase = createClient(
       process.env.SUPABASE_URL!,
@@ -54,34 +51,25 @@ export default defineTool({
       return { content: [{ type: "text", text: foundArchitects.error }], isError: true };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (rest.address !== undefined) {
-      const { data: stored } = await supabaseAdmin
-        .from("buildings")
-        .select("address, approximate_location")
-        .eq("id", id)
-        .maybeSingle();
-      Object.assign(updates, await approximateLocationPatch(rest.address, stored));
-    }
-    // A tags-only call has no column to update; just check the building exists.
-    const query = Object.keys(updates).length
-      ? supabaseAdmin.from("buildings").update(updates).eq("id", id).select().single()
-      : supabaseAdmin.from("buildings").select().eq("id", id).single();
-    const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    if (found.ids) {
-      const { error: tagError } = await supabaseAdmin.rpc("set_building_tags", {
-        p_building_id: id,
-        p_tag_ids: found.ids,
+    let saved;
+    try {
+      saved = await updateBuilding({ store: supabaseBuildingStore(supabaseAdmin) }, id, {
+        ...rest,
+        location,
+        tagIds: found.ids,
+        architectIds: foundArchitects.ids,
       });
-      if (tagError) return { content: [{ type: "text", text: tagError.message }], isError: true };
+    } catch (error) {
+      return { content: [{ type: "text", text: (error as Error).message }], isError: true };
     }
-    if (foundArchitects.ids) {
-      const { error: architectError } = await supabaseAdmin.rpc("set_building_architects", {
-        p_building_id: id,
-        p_architect_ids: foundArchitects.ids,
-      });
-      if (architectError)
-        return { content: [{ type: "text", text: architectError.message }], isError: true };
+    const { building: data, failed } = saved;
+    if (failed.tags) {
+      const text = `Clădirea a fost actualizată (id: ${id}), dar etichetele nu au fost salvate: ${failed.tags}`;
+      return { content: [{ type: "text", text }], isError: true };
+    }
+    if (failed.architects) {
+      const text = `Clădirea a fost actualizată (id: ${id}), dar arhitecții nu au fost salvați: ${failed.architects}`;
+      return { content: [{ type: "text", text }], isError: true };
     }
     return {
       content: [{ type: "text", text: `Clădirea "${data.name}" actualizată.` }],

@@ -2,10 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PUBLIC_SITE_URL } from "@/lib/site-url";
 import { assertRateLimit } from "@/lib/rate-limit";
 import { LOCATION_ERROR, normalizeLocation } from "@/lib/location";
-import { approximateLocationPatch } from "@/lib/geocode";
+import {
+  createBuilding as saveNewBuilding,
+  supabaseBuildingStore,
+  updateBuilding as saveBuildingChanges,
+} from "@/lib/building-save";
 import type { Database } from "@/integrations/supabase/types";
 
 const buildingInput = z.object({
@@ -38,18 +41,6 @@ const buildingInput = z.object({
   architect_ids: z.array(z.string().uuid()).max(50).optional(),
 });
 
-function sanitizeHistory<T extends { history?: string | null; history_en?: string | null; history_fr?: string | null }>(
-  data: T,
-  sanitize: (html: string) => string,
-): T {
-  return {
-    ...data,
-    history: data.history != null ? sanitize(data.history) : data.history,
-    history_en: data.history_en != null ? sanitize(data.history_en) : data.history_en,
-    history_fr: data.history_fr != null ? sanitize(data.history_fr) : data.history_fr,
-  };
-}
-
 async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await ctx.supabase
     .from("user_roles")
@@ -62,27 +53,10 @@ async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: st
 }
 
 
-async function setBuildingTags(buildingId: string, tagIds: string[] | undefined) {
-  if (!tagIds) return;
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { error } = await supabaseAdmin.rpc("set_building_tags", { p_building_id: buildingId, p_tag_ids: tagIds });
-  if (error) throw new Error(error.message);
-}
-
-async function setBuildingArchitects(buildingId: string, architectIds: string[] | undefined) {
-  if (!architectIds) return;
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { error } = await supabaseAdmin.rpc("set_building_architects", {
-    p_building_id: buildingId,
-    p_architect_ids: architectIds,
-  });
-  if (error) throw new Error(error.message);
-}
-
-function qrUrlFor(slug: string) {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&format=png&data=${encodeURIComponent(
-    `${PUBLIC_SITE_URL}/b/${slug}`,
-  )}`;
+// The admin form treats a Building whose Tags or Architects did not save as a failed save.
+function throwIfRelationsFailed(failed: { tags?: string; architects?: string }) {
+  const message = [failed.tags, failed.architects].filter(Boolean).join("; ");
+  if (message) throw new Error(message);
 }
 
 export const createBuilding = createServerFn({ method: "POST" })
@@ -92,23 +66,13 @@ export const createBuilding = createServerFn({ method: "POST" })
     await assertAdmin(context);
     await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
     const { tag_ids, architect_ids, ...fields } = data;
-    const payload = {
-      ...sanitizeHistory(fields, sanitizeRichText),
-      cover_image_url: fields.cover_image_url || null,
-      qr_code_url: qrUrlFor(fields.slug),
-      ...(await approximateLocationPatch(fields.address, null)),
-    };
-    const { data: row, error } = await supabaseAdmin
-      .from("buildings")
-      .insert(payload)
-      .select()
-      .single();
-    if (error) throw new Error(error.message);
-    await setBuildingTags(row.id, tag_ids);
-    await setBuildingArchitects(row.id, architect_ids);
-    return row;
+    const { building, failed } = await saveNewBuilding(
+      { store: supabaseBuildingStore(supabaseAdmin) },
+      { ...fields, tagIds: tag_ids, architectIds: architect_ids },
+    );
+    throwIfRelationsFailed(failed);
+    return building;
   });
 
 export const updateBuilding = createServerFn({ method: "POST" })
@@ -120,29 +84,14 @@ export const updateBuilding = createServerFn({ method: "POST" })
     await assertAdmin(context);
     await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
     const { id, tag_ids, architect_ids, ...rest } = data;
-    const { data: stored } = await supabaseAdmin
-      .from("buildings")
-      .select("address, approximate_location")
-      .eq("id", id)
-      .maybeSingle();
-    const payload = {
-      ...sanitizeHistory(rest, sanitizeRichText),
-      cover_image_url: rest.cover_image_url || null,
-      qr_code_url: qrUrlFor(rest.slug),
-      ...(await approximateLocationPatch(rest.address, stored)),
-    };
-    const { data: row, error } = await supabaseAdmin
-      .from("buildings")
-      .update(payload)
-      .eq("id", id)
-      .select()
-      .single();
-    if (error) throw new Error(error.message);
-    await setBuildingTags(id, tag_ids);
-    await setBuildingArchitects(id, architect_ids);
-    return row;
+    const { building, failed } = await saveBuildingChanges(
+      { store: supabaseBuildingStore(supabaseAdmin) },
+      id,
+      { ...rest, tagIds: tag_ids, architectIds: architect_ids },
+    );
+    throwIfRelationsFailed(failed);
+    return building;
   });
 
 export const deleteBuilding = createServerFn({ method: "POST" })
