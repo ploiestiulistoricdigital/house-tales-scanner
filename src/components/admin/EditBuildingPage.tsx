@@ -61,6 +61,18 @@ export function EditBuildingPage({ id }: { id: string }) {
     },
   });
 
+  const { data: architectIds, isError: architectsError } = useQuery({
+    queryKey: ["building-architects", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("building_architects")
+        .select("architect_id")
+        .eq("building_id", id);
+      if (error) throw error;
+      return data.map((row) => row.architect_id);
+    },
+  });
+
   const { data: images } = useQuery({
     queryKey: ["building-images", id],
     queryFn: async () => {
@@ -90,7 +102,6 @@ export function EditBuildingPage({ id }: { id: string }) {
           address_fr: v.address_fr || null,
           location: v.location,
           year_built: v.year_built || null,
-          architect: v.architect || null,
           short_description: v.short_description || null,
           short_description_en: v.short_description_en || null,
           short_description_fr: v.short_description_fr || null,
@@ -99,11 +110,14 @@ export function EditBuildingPage({ id }: { id: string }) {
           history_fr: v.history_fr || null,
           cover_image_url: v.cover_image_url || null,
           tag_ids: v.tag_ids,
+          architect_ids: v.architect_ids,
         },
       });
       qc.invalidateQueries({ queryKey: ["building", id] });
       qc.invalidateQueries({ queryKey: ["admin-buildings"] });
       qc.removeQueries({ queryKey: ["building-tags", id] });
+      qc.removeQueries({ queryKey: ["building-architects", id] });
+      qc.invalidateQueries({ queryKey: ["admin-architects"] });
       qc.invalidateQueries({ queryKey: ["admin-tags"] });
       navigate({ to: "/admin" });
     } catch (e: any) {
@@ -211,11 +225,11 @@ export function EditBuildingPage({ id }: { id: string }) {
 
 
 
-  if (tagsError) {
+  if (tagsError || architectsError) {
     return <div className="p-8 text-destructive">{t("tags.admin.error")}</div>;
   }
 
-  if (isLoading || !building || !tagIds) {
+  if (isLoading || !building || !tagIds || !architectIds) {
     return <div className="p-8 text-muted-foreground">{t("admin.loading")}</div>;
   }
 
@@ -242,7 +256,6 @@ export function EditBuildingPage({ id }: { id: string }) {
             address_fr: building.address_fr ?? "",
             location: building.location ?? "",
             year_built: building.year_built ?? "",
-            architect: building.architect ?? "",
             short_description: building.short_description ?? "",
             short_description_en: building.short_description_en ?? "",
             short_description_fr: building.short_description_fr ?? "",
@@ -251,6 +264,7 @@ export function EditBuildingPage({ id }: { id: string }) {
             history_fr: building.history_fr ?? "",
             cover_image_url: building.cover_image_url ?? "",
             tag_ids: tagIds,
+            architect_ids: architectIds,
           }}
           submitLabel={t("form.save")}
           onSubmit={onSubmit}

@@ -6,6 +6,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { QrCodePreview } from "@/components/QrCodePreview";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { TagPicker } from "@/components/TagPicker";
+import { ArchitectPicker } from "@/components/ArchitectPicker";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { translateText } from "@/lib/translate.functions";
 import { chunkText } from "@/lib/text-chunks";
@@ -22,7 +23,6 @@ export type BuildingFormValues = {
   address_fr: string;
   location: string;
   year_built: string;
-  architect: string;
   short_description: string;
   short_description_en: string;
   short_description_fr: string;
@@ -31,6 +31,7 @@ export type BuildingFormValues = {
   history_fr: string;
   cover_image_url: string;
   tag_ids: string[];
+  architect_ids: string[];
 };
 
 export function slugify(input: string) {
@@ -314,10 +315,9 @@ export function BuildingForm({
             onChange={(e) => set("year_built", e.target.value)}
           />
         </Field>
-        <Field label={t("field.architect")}>
-          <input className={inputCls} value={v.architect} onChange={(e) => set("architect", e.target.value)} />
-        </Field>
       </div>
+
+      <ArchitectPicker selected={v.architect_ids} onChange={(ids) => set("architect_ids", ids)} />
 
       <Field label={t("field.cover")}>
         <ImageUploader label={t("field.uploadCover")} onUploaded={(url) => set("cover_image_url", url)} />

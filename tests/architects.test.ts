@@ -63,3 +63,23 @@ test("embeddedArchitects flattens the embed", () => {
   assert.deepEqual(embeddedArchitects([{ architects: a }, { architects: null }]), [a]);
   assert.deepEqual(embeddedArchitects(null), []);
 });
+
+import { embeddedArchitectNames, findArchitectIds } from "../src/lib/mcp/tools/architect-helpers.ts";
+
+test("embeddedArchitectNames sorts names and skips empty embeds", () => {
+  const rows = [{ architects: { name: "Zed" } }, { architects: null }, { architects: { name: "Alfa" } }];
+  assert.deepEqual(embeddedArchitectNames(rows), ["Alfa", "Zed"]);
+  assert.deepEqual(embeddedArchitectNames(undefined), []);
+});
+
+test("findArchitectIds leaves architects untouched when none are given", async () => {
+  assert.deepEqual(await findArchitectIds({} as never, undefined), {});
+});
+
+test("findArchitectIds reports unknown names without creating anything", async () => {
+  const supabase = {
+    from: () => ({ select: async () => ({ data: [arch("1", "Alfa")], error: null }) }),
+  };
+  const found = await findArchitectIds(supabase as never, ["alfa", "Nimeni"]);
+  assert.ok("error" in found && /Nimeni/.test(found.error));
+});

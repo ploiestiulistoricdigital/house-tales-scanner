@@ -4,6 +4,7 @@ import { z } from "zod";
 import { locationInput, safeImageUrl } from "./validation";
 import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
+import { architectsInput, findArchitectIds } from "./architect-helpers";
 import { approximateLocationPatch } from "../../geocode";
 
 export default defineTool({
@@ -18,12 +19,12 @@ export default defineTool({
     short_description: z.string().max(500).optional(),
     history: z.string().max(50000).optional(),
     year_built: z.string().max(50).optional(),
-    architect: z.string().max(200).optional(),
     cover_image_url: safeImageUrl.optional(),
     tags: tagsInput,
+    architects: architectsInput,
   },
   annotations: { readOnlyHint: false, destructiveHint: false },
-  handler: async ({ tags, location, ...input }, ctx) => {
+  handler: async ({ tags, architects, location, ...input }, ctx) => {
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Neautentificat." }], isError: true };
     }
@@ -48,6 +49,10 @@ export default defineTool({
     const found = await findTagIds(supabase, tags);
     if ("error" in found) return { content: [{ type: "text", text: found.error }], isError: true };
 
+    const foundArchitects = await findArchitectIds(supabase, architects);
+    if ("error" in foundArchitects)
+      return { content: [{ type: "text", text: foundArchitects.error }], isError: true };
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const approximate = await approximateLocationPatch(input.address, null);
     const { data, error } = await supabaseAdmin
@@ -63,6 +68,16 @@ export default defineTool({
       });
       if (tagError) {
         const text = `Clădirea a fost creată (id: ${data.id}), dar etichetele nu au fost salvate: ${tagError.message}`;
+        return { content: [{ type: "text", text }], isError: true };
+      }
+    }
+    if (foundArchitects.ids) {
+      const { error: architectError } = await supabaseAdmin.rpc("set_building_architects", {
+        p_building_id: data.id,
+        p_architect_ids: foundArchitects.ids,
+      });
+      if (architectError) {
+        const text = `Clădirea a fost creată (id: ${data.id}), dar arhitecții nu au fost salvați: ${architectError.message}`;
         return { content: [{ type: "text", text }], isError: true };
       }
     }

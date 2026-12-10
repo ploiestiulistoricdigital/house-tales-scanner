@@ -28,7 +28,6 @@ export function NewBuildingPage() {
           address_fr: v.address_fr || null,
           location: v.location,
           year_built: v.year_built || null,
-          architect: v.architect || null,
           short_description: v.short_description || null,
           short_description_en: v.short_description_en || null,
           short_description_fr: v.short_description_fr || null,
@@ -37,6 +36,7 @@ export function NewBuildingPage() {
           history_fr: v.history_fr || null,
           cover_image_url: v.cover_image_url || null,
           tag_ids: v.tag_ids,
+          architect_ids: v.architect_ids,
         },
       });
       navigate({ to: "/admin/buildings/$id/edit", params: { id: row.id } });
@@ -70,7 +70,6 @@ export function NewBuildingPage() {
             address_fr: "",
             location: "",
             year_built: "",
-            architect: "",
             short_description: "",
             short_description_en: "",
             short_description_fr: "",
@@ -79,6 +78,7 @@ export function NewBuildingPage() {
             history_fr: "",
             cover_image_url: "",
             tag_ids: [],
+            architect_ids: [],
           }}
           submitLabel={t("form.create")}
           onSubmit={onSubmit}

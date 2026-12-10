@@ -4,6 +4,7 @@ import { z } from "zod";
 import { locationInput, safeImageUrl } from "./validation";
 import { normalizeLocation } from "../../location";
 import { findTagIds, tagsInput } from "./tag-helpers";
+import { architectsInput, findArchitectIds } from "./architect-helpers";
 import { approximateLocationPatch } from "../../geocode";
 
 export default defineTool({
@@ -19,12 +20,12 @@ export default defineTool({
     short_description: z.string().max(500).optional(),
     history: z.string().max(50000).optional(),
     year_built: z.string().max(50).optional(),
-    architect: z.string().max(200).optional(),
     cover_image_url: safeImageUrl.optional(),
     tags: tagsInput,
+    architects: architectsInput,
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
-  handler: async ({ id, tags, location, ...rest }, ctx) => {
+  handler: async ({ id, tags, architects, location, ...rest }, ctx) => {
     // An empty location removes the stored one.
     const updates = location === undefined ? rest : { ...rest, location: normalizeLocation(location) };
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Neautentificat." }], isError: true };
@@ -48,6 +49,10 @@ export default defineTool({
     const found = await findTagIds(supabase, tags);
     if ("error" in found) return { content: [{ type: "text", text: found.error }], isError: true };
 
+    const foundArchitects = await findArchitectIds(supabase, architects);
+    if ("error" in foundArchitects)
+      return { content: [{ type: "text", text: foundArchitects.error }], isError: true };
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (rest.address !== undefined) {
       const { data: stored } = await supabaseAdmin
@@ -69,6 +74,14 @@ export default defineTool({
         p_tag_ids: found.ids,
       });
       if (tagError) return { content: [{ type: "text", text: tagError.message }], isError: true };
+    }
+    if (foundArchitects.ids) {
+      const { error: architectError } = await supabaseAdmin.rpc("set_building_architects", {
+        p_building_id: id,
+        p_architect_ids: foundArchitects.ids,
+      });
+      if (architectError)
+        return { content: [{ type: "text", text: architectError.message }], isError: true };
     }
     return {
       content: [{ type: "text", text: `Clădirea "${data.name}" actualizată.` }],

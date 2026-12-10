@@ -25,7 +25,6 @@ const buildingInput = z.object({
     .optional()
     .nullable(),
   year_built: z.string().max(50).optional().nullable(),
-  architect: z.string().max(200).optional().nullable(),
   short_description: z.string().max(500).optional().nullable(),
   short_description_en: z.string().max(500).optional().nullable(),
   short_description_fr: z.string().max(500).optional().nullable(),
@@ -35,6 +34,8 @@ const buildingInput = z.object({
   cover_image_url: z.string().url().max(2000).optional().nullable().or(z.literal("")),
   // Omitted leaves the tags as they are; an empty list removes them all.
   tag_ids: z.array(z.string().uuid()).max(100).optional(),
+  // Same for the architects.
+  architect_ids: z.array(z.string().uuid()).max(50).optional(),
 });
 
 function sanitizeHistory<T extends { history?: string | null; history_en?: string | null; history_fr?: string | null }>(
@@ -68,6 +69,16 @@ async function setBuildingTags(buildingId: string, tagIds: string[] | undefined)
   if (error) throw new Error(error.message);
 }
 
+async function setBuildingArchitects(buildingId: string, architectIds: string[] | undefined) {
+  if (!architectIds) return;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.rpc("set_building_architects", {
+    p_building_id: buildingId,
+    p_architect_ids: architectIds,
+  });
+  if (error) throw new Error(error.message);
+}
+
 function qrUrlFor(slug: string) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&format=png&data=${encodeURIComponent(
     `${PUBLIC_SITE_URL}/b/${slug}`,
@@ -82,7 +93,7 @@ export const createBuilding = createServerFn({ method: "POST" })
     await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
-    const { tag_ids, ...fields } = data;
+    const { tag_ids, architect_ids, ...fields } = data;
     const payload = {
       ...sanitizeHistory(fields, sanitizeRichText),
       cover_image_url: fields.cover_image_url || null,
@@ -96,6 +107,7 @@ export const createBuilding = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     await setBuildingTags(row.id, tag_ids);
+    await setBuildingArchitects(row.id, architect_ids);
     return row;
   });
 
@@ -109,7 +121,7 @@ export const updateBuilding = createServerFn({ method: "POST" })
     await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
-    const { id, tag_ids, ...rest } = data;
+    const { id, tag_ids, architect_ids, ...rest } = data;
     const { data: stored } = await supabaseAdmin
       .from("buildings")
       .select("address, approximate_location")
@@ -129,6 +141,7 @@ export const updateBuilding = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     await setBuildingTags(id, tag_ids);
+    await setBuildingArchitects(id, architect_ids);
     return row;
   });
 
