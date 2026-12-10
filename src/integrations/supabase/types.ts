@@ -89,6 +89,68 @@ export type Database = {
         }
         Relationships: []
       }
+      architects: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          personality_id: string | null
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          personality_id?: string | null
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          personality_id?: string | null
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "architects_personality_id_fkey"
+            columns: ["personality_id"]
+            isOneToOne: false
+            referencedRelation: "heritage_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      building_architects: {
+        Row: {
+          architect_id: string
+          building_id: string
+        }
+        Insert: {
+          architect_id: string
+          building_id: string
+        }
+        Update: {
+          architect_id?: string
+          building_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "building_architects_architect_id_fkey"
+            columns: ["architect_id"]
+            isOneToOne: false
+            referencedRelation: "architects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "building_architects_building_id_fkey"
+            columns: ["building_id"]
+            isOneToOne: false
+            referencedRelation: "buildings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       building_images: {
         Row: {
           building_id: string
@@ -517,6 +579,14 @@ export type Database = {
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      merge_architects: {
+        Args: { p_from: string; p_into: string }
+        Returns: undefined
+      }
+      set_building_architects: {
+        Args: { p_architect_ids: string[]; p_building_id: string }
+        Returns: undefined
       }
       set_building_tags: {
         Args: { p_building_id: string; p_tag_ids: string[] }

@@ -1,0 +1,29 @@
+original_text,buildings,architects (| separated; empty = none),note
+necunoscut,35,,placeholder: no Architect
+Toma T. Socolescu,12,Toma T. Socolescu,distinct from Toma N. and Ion N. Socolescu
+Toma N. Socolescu,7,Toma N. Socolescu,distinct person
+Leonida Negrescu,4,Leonida Negrescu,
+A. Simonis,2,A. Simonis,
+Rubin Goliger,2,Rubin Goliger,"REVIEW: same person/family as ""Israel Goligher""? kept separate"
+Arhitect: Rudolf Lieber,1,Rudolf Lieber,"strip ""Arhitect:"" prefix; merges with ""Rudolf Lieber"""
+Arhitect: necunoscut,1,,placeholder: no Architect
+Bernaducci,1,Bernaducci,
+C. H. Nicolescu,1,C. H. Nicolescu,
+Christian Kertsch,1,Christian Kertsch,
+Constantin Iotzu,1,Constantin Iotzu,
+Cristofi Cerchez,1,Cristofi Cerchez,
+Ernest Doneaud și Toma T Socolescu,1,Ernest Doneaud | Toma T. Socolescu,"split; normalise ""Toma T"" to ""Toma T."""
+I. Solomon,1,I. Solomon,
+Ioan G. Mayer,1,Ioan G. Mayer,
+"Ioan G. Mayer, Ion Oprișescu și Ioan Lucinescu",1,Ioan G. Mayer | Ion Oprișescu | Ioan Lucinescu,split; Ioan G. Mayer also appears alone
+Ion N. Socolescu,1,Ion N. Socolescu,distinct person
+Iosif Varga,1,Iosif Varga,
+Israel Goligher,1,Israel Goligher,"REVIEW: same person/family as ""Rubin Goliger""? kept separate"
+Nicolae Z. Șmina,1,Nicolae Z. Șmina,
+Octav Doicescu,1,Octav Doicescu,
+Paul Smărăndescu,1,Paul Smărăndescu,
+Rudolf Lieber,1,Rudolf Lieber,
+Statie Ciortan,1,Statie Ciortan,REVIEW: possible typo of the first name
+Titu Elian și Nicolae Georgescu,1,Titu Elian | Nicolae Georgescu,split
+Toma Dobrescu; Mihai Rădulescu și V. Grecu,1,Toma Dobrescu | Mihai Rădulescu | V. Grecu,split
+Zamfir Michăilescu,1,Zamfir Michăilescu,

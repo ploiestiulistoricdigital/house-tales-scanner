@@ -12,20 +12,35 @@ import { pick } from "@/components/HeritageListPage";
 import { embeddedTags, filterByTag, TAG_COLUMNS, tagName, tagsInUse } from "@/lib/tags";
 import { groupByPoint, markerLabel, pointFor, trailIcon } from "@/lib/trail";
 import { directionsUrl } from "@/lib/location";
+import {
+  ARCHITECT_COLUMNS,
+  architectsWithTrail,
+  embeddedArchitects,
+  filterByArchitect,
+  orderForTrail,
+} from "@/lib/architects";
 
-const searchSchema = z.object({ tag: fallback(z.string(), "").optional() });
+// `arhitect` present (even empty) is the Architect mode; `tag` or nothing is the Tag mode.
+const searchSchema = z.object({
+  tag: fallback(z.string(), "").optional(),
+  arhitect: fallback(z.string(), "").optional(),
+});
 
 async function fetchBuildings() {
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, approximate_location, cover_image_url, building_tags(tags(${TAG_COLUMNS}))` as const,
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, approximate_location, cover_image_url, year_built, building_tags(tags(${TAG_COLUMNS})), building_architects(architects(${ARCHITECT_COLUMNS}, personality:heritage_items!personality_id(slug)))` as const,
     );
   if (error) {
     console.error(error);
     return null;
   }
-  return data.map(({ building_tags, ...b }) => ({ ...b, tags: embeddedTags(building_tags) }));
+  return data.map(({ building_tags, building_architects, ...b }) => ({
+    ...b,
+    tags: embeddedTags(building_tags),
+    architects: embeddedArchitects(building_architects),
+  }));
 }
 
 const DESCRIPTION = "Alege un traseu și descoperă pe hartă clădirile istorice din Ploiești.";
@@ -51,7 +66,7 @@ type Building = NonNullable<Awaited<ReturnType<typeof fetchBuildings>>>[number];
 function Trasee() {
   const { t, lang } = useI18n();
   const navigate = useNavigate({ from: "/trasee" });
-  const { tag } = Route.useSearch();
+  const { tag, arhitect } = Route.useSearch();
   const buildings = Route.useLoaderData();
 
   const tags = useMemo(() => tagsInUse(buildings ?? [], lang), [buildings, lang]);
@@ -63,16 +78,32 @@ function Trasee() {
     if (buildings && tag !== undefined && !activeTag) navigate({ search: {}, replace: true });
   }, [buildings, tag, activeTag, navigate]);
 
+  const architectMode = arhitect !== undefined;
+  const architects = useMemo(() => architectsWithTrail(buildings ?? [], lang), [buildings, lang]);
+  const activeArchitect = architects.find((a) => a.slug === arhitect);
+
+  useEffect(() => {
+    // An unknown slug, or an Architect with no Trail, means none is picked.
+    if (buildings && arhitect && !activeArchitect) navigate({ search: {}, replace: true });
+  }, [buildings, arhitect, activeArchitect, navigate]);
+
   const trail = useMemo(() => {
-    if (!activeTag) return [];
-    return filterByTag(buildings ?? [], activeTag.id)
-      .map((b) => ({
-        ...b,
-        title: pick(lang, b.name, b.name_en, b.name_fr) ?? b.name,
-        place: pick(lang, b.address, b.address_en, b.address_fr),
-      }))
-      .sort((a, b) => a.title.localeCompare(b.title, lang));
-  }, [buildings, activeTag, lang]);
+    const picked = architectMode
+      ? filterByArchitect(buildings ?? [], activeArchitect?.id)
+      : activeTag
+        ? filterByTag(buildings ?? [], activeTag.id)
+        : [];
+    if (architectMode ? !activeArchitect : !activeTag) return [];
+    const titled = picked.map((b) => ({
+      ...b,
+      title: pick(lang, b.name, b.name_en, b.name_fr) ?? b.name,
+      place: pick(lang, b.address, b.address_en, b.address_fr),
+    }));
+    // An Architect's Trail reads by year built; a Tag's alphabetically.
+    return architectMode
+      ? orderForTrail(titled, lang)
+      : titled.sort((a, b) => a.title.localeCompare(b.title, lang));
+  }, [buildings, activeTag, activeArchitect, architectMode, lang]);
 
   const markers = useMemo(
     () =>
@@ -85,6 +116,12 @@ function Trasee() {
       })),
     [trail, t],
   );
+
+  const activeName = architectMode
+    ? activeArchitect?.name
+    : activeTag && tagName(activeTag, lang);
+  const activeIcon = architectMode || !activeTag ? "house" : trailIcon(activeTag.name);
+  const personalitySlug = activeArchitect?.personality?.slug;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -99,13 +136,60 @@ function Trasee() {
           <p className="rounded-md border-2 border-destructive/50 p-16 text-center text-destructive italic bg-destructive/5 text-lg">
             {t("home.error")}
           </p>
-        ) : tags.length === 0 ? (
+        ) : tags.length === 0 && architects.length === 0 ? (
           <p className="text-muted-foreground italic text-lg">{t("trails.empty")}</p>
         ) : (
           <>
-            <p className="mb-4 text-muted-foreground text-lg">{t("trails.intro")}</p>
+            {architects.length > 0 && (
+              <div className="mb-6 inline-flex rounded-md border border-border/70 p-1 text-sm font-medium">
+                {(
+                  [
+                    [false, t("trails.byTag"), {}],
+                    [true, t("trails.byArchitect"), { arhitect: "" }],
+                  ] as const
+                ).map(([isArchitect, label, search]) => (
+                  <Link
+                    key={label}
+                    to="/trasee"
+                    search={search}
+                    resetScroll={false}
+                    aria-current={architectMode === isArchitect ? "true" : undefined}
+                    className={`rounded px-4 min-h-10 inline-flex items-center ${
+                      architectMode === isArchitect
+                        ? "bg-primary text-primary-foreground"
+                        : "hover:bg-accent/40"
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            )}
+            <p className="mb-4 text-muted-foreground text-lg">
+              {architectMode ? t("trails.architectIntro") : t("trails.intro")}
+            </p>
             <nav aria-label={t("trails.choose")} className="mb-8 flex flex-wrap gap-2">
-              {tags.map((tg) => (
+              {architectMode
+                ? architects.map((a) => (
+                    <Link
+                      key={a.id}
+                      to="/trasee"
+                      search={{ arhitect: a.slug }}
+                      resetScroll={false}
+                      aria-current={a.id === activeArchitect?.id ? "true" : undefined}
+                      className={`inline-flex items-center gap-2 min-h-11 rounded-md border px-3 text-sm font-medium transition-colors ${
+                        a.id === activeArchitect?.id
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "border-border/70 hover:bg-accent/40"
+                      }`}
+                    >
+                      {a.name}
+                      <span className="text-xs opacity-70">
+                        {filterByArchitect(buildings, a.id).length}
+                      </span>
+                    </Link>
+                  ))
+                : tags.map((tg) => (
                 <Link
                   key={tg.id}
                   to="/trasee"
@@ -126,12 +210,12 @@ function Trasee() {
           </>
         )}
 
-        {activeTag && (
+        {activeName && (
           <>
             <TrailMap
               markers={markers}
-              icon={trailIcon(activeTag.name)}
-              label={`${t("map.title")}: ${tagName(activeTag, lang)}`}
+              icon={activeIcon}
+              label={`${t("map.title")}: ${activeName}`}
               renderPopup={(marker) => (
                 <ul className="divide-y divide-border/70">
                   {marker.items.map(({ building, approximate }) => (
@@ -150,9 +234,20 @@ function Trasee() {
             )}
 
             <h2 className="mt-10 mb-4 font-display text-xl sm:text-2xl font-semibold">
-              {tagName(activeTag, lang)} · {trail.length}{" "}
+              {activeName} · {trail.length}{" "}
               {trail.length === 1 ? t("home.records.one") : t("home.records.many")}
             </h2>
+            {personalitySlug && (
+              <p className="-mt-2 mb-4">
+                <Link
+                  to="/poveste/$slug"
+                  params={{ slug: personalitySlug }}
+                  className="text-primary underline"
+                >
+                  {t("trails.architectPage")}
+                </Link>
+              </p>
+            )}
             <ul className="divide-y divide-border/70 border-y border-border/70">
               {trail.map((b) => {
                 const point = pointFor(b);
@@ -164,6 +259,9 @@ function Trasee() {
                       className="block py-3 hover:bg-accent/20"
                     >
                       <span className="font-display text-lg font-semibold">{b.title}</span>
+                      {architectMode && b.year_built && (
+                        <span className="ml-2 text-sm text-muted-foreground">{b.year_built}</span>
+                      )}
                       {b.place && (
                         <span className="block text-sm text-muted-foreground">{b.place}</span>
                       )}

@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
 import { TagChips } from "@/components/TagChips";
 import { embeddedTags, TAG_COLUMNS, type Tag } from "@/lib/tags";
+import { ARCHITECT_COLUMNS, embeddedArchitects, type Architect } from "@/lib/architects";
 
 type Building = {
   id: string;
@@ -21,7 +22,6 @@ type Building = {
   address_fr: string | null;
   location: string | null;
   year_built: string | null;
-  architect: string | null;
   short_description: string | null;
   short_description_en: string | null;
   short_description_fr: string | null;
@@ -48,22 +48,31 @@ function pick(
 
 type Img = { id: string; image_url: string; caption: string | null; caption_en: string | null; caption_fr: string | null };
 
-async function loadBuilding(slug: string): Promise<{ building: Building; images: Img[]; tags: Tag[] }> {
+/** An Architect shown on the page; it links to a Trail only when it has one. */
+type PageArchitect = Architect & { hasTrail: boolean };
+
+async function loadBuilding(
+  slug: string,
+): Promise<{ building: Building; images: Img[]; tags: Tag[]; architects: PageArchitect[] }> {
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, year_built, architect, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order), building_tags(tags(${TAG_COLUMNS}))` as const,
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, year_built, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order), building_tags(tags(${TAG_COLUMNS})), building_architects(architects(${ARCHITECT_COLUMNS}, building_architects(count)))` as const,
     )
     .eq("slug", slug)
     .order("sort_order", { referencedTable: "building_images" })
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw notFound();
-  const { building_images, building_tags, ...building } = data;
+  const { building_images, building_tags, building_architects, ...building } = data;
   return {
     building: building as Building,
     images: (building_images ?? []) as Img[],
     tags: embeddedTags(building_tags),
+    architects: embeddedArchitects(building_architects).map(({ building_architects: n, ...a }) => ({
+      ...a,
+      hasTrail: (n[0]?.count ?? 0) >= 2,
+    })),
   };
 }
 
@@ -127,7 +136,7 @@ function ErrorView({ error }: { error: Error }) {
 }
 
 function BuildingPage() {
-  const { building, images, tags } = Route.useLoaderData();
+  const { building, images, tags, architects } = Route.useLoaderData();
   const [lightbox, setLightbox] = useState<string | null>(null);
   const { t, lang } = useI18n();
 
@@ -204,18 +213,31 @@ function BuildingPage() {
       <article className="mx-auto max-w-2xl px-4 py-10 sm:py-12">
         <TagChips tags={tags} className="mb-4" />
 
-        {(building.year_built || building.architect) && (
+        {(building.year_built || architects.length > 0) && (
           <div className="flex flex-wrap gap-2 mb-8">
             {building.year_built && (
               <span className="inline-flex items-center gap-1.5 rounded-sm border border-accent/50 bg-accent/15 px-3 py-2 text-sm uppercase tracking-widest text-foreground">
                 <Calendar className="h-4 w-4 text-accent" /> {building.year_built}
               </span>
             )}
-            {building.architect && (
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/8 px-3 py-2 text-sm uppercase tracking-widest text-foreground">
-                <User className="h-4 w-4 text-primary" /> {building.architect}
-              </span>
-            )}
+            {architects.map((a) => {
+              const cls =
+                "inline-flex items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/8 px-3 py-2 text-sm uppercase tracking-widest text-foreground";
+              return a.hasTrail ? (
+                <Link
+                  key={a.id}
+                  to="/trasee"
+                  search={{ arhitect: a.slug }}
+                  className={`${cls} hover:bg-primary/15 underline-offset-4 hover:underline`}
+                >
+                  <User className="h-4 w-4 text-primary" /> {a.name}
+                </Link>
+              ) : (
+                <span key={a.id} className={cls}>
+                  <User className="h-4 w-4 text-primary" /> {a.name}
+                </span>
+              );
+            })}
           </div>
         )}
 

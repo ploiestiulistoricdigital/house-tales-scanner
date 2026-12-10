@@ -32,6 +32,7 @@ import { Route as AuthenticatedAdminTagsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminIstoriaPloiestiuluiRouteImport } from './routes/_authenticated/admin_.istoria-ploiestiului'
 import { Route as AuthenticatedAdminHeritageRouteImport } from './routes/_authenticated/admin_.heritage'
 import { Route as AuthenticatedAdminDespreProiectRouteImport } from './routes/_authenticated/admin_.despre-proiect'
+import { Route as AuthenticatedAdminArchitectsRouteImport } from './routes/_authenticated/admin_.architects'
 import { Route as AuthenticatedAdminAntitezaRouteImport } from './routes/_authenticated/admin_.antiteza'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -165,6 +166,12 @@ const AuthenticatedAdminDespreProiectRoute =
     path: '/admin/despre-proiect',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminArchitectsRoute =
+  AuthenticatedAdminArchitectsRouteImport.update({
+    id: '/admin_/architects',
+    path: '/admin/architects',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminAntitezaRoute =
   AuthenticatedAdminAntitezaRouteImport.update({
     id: '/admin_/antiteza',
@@ -265,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/antiteza': typeof AuthenticatedAdminAntitezaRoute
+  '/admin/architects': typeof AuthenticatedAdminArchitectsRoute
   '/admin/despre-proiect': typeof AuthenticatedAdminDespreProiectRoute
   '/admin/heritage': typeof AuthenticatedAdminHeritageRoute
   '/admin/istoria-ploiestiului': typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
@@ -302,6 +310,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/antiteza': typeof AuthenticatedAdminAntitezaRoute
+  '/admin/architects': typeof AuthenticatedAdminArchitectsRoute
   '/admin/despre-proiect': typeof AuthenticatedAdminDespreProiectRoute
   '/admin/heritage': typeof AuthenticatedAdminHeritageRoute
   '/admin/istoria-ploiestiului': typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
@@ -341,6 +350,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin_/antiteza': typeof AuthenticatedAdminAntitezaRoute
+  '/_authenticated/admin_/architects': typeof AuthenticatedAdminArchitectsRoute
   '/_authenticated/admin_/despre-proiect': typeof AuthenticatedAdminDespreProiectRoute
   '/_authenticated/admin_/heritage': typeof AuthenticatedAdminHeritageRoute
   '/_authenticated/admin_/istoria-ploiestiului': typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
@@ -380,6 +390,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/antiteza'
+    | '/admin/architects'
     | '/admin/despre-proiect'
     | '/admin/heritage'
     | '/admin/istoria-ploiestiului'
@@ -417,6 +428,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/antiteza'
+    | '/admin/architects'
     | '/admin/despre-proiect'
     | '/admin/heritage'
     | '/admin/istoria-ploiestiului'
@@ -455,6 +467,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin_/antiteza'
+    | '/_authenticated/admin_/architects'
     | '/_authenticated/admin_/despre-proiect'
     | '/_authenticated/admin_/heritage'
     | '/_authenticated/admin_/istoria-ploiestiului'
@@ -657,6 +670,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDespreProiectRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin_/architects': {
+      id: '/_authenticated/admin_/architects'
+      path: '/admin/architects'
+      fullPath: '/admin/architects'
+      preLoaderRoute: typeof AuthenticatedAdminArchitectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/antiteza': {
       id: '/_authenticated/admin_/antiteza'
       path: '/admin/antiteza'
@@ -754,6 +774,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdminAntitezaRoute: typeof AuthenticatedAdminAntitezaRoute
+  AuthenticatedAdminArchitectsRoute: typeof AuthenticatedAdminArchitectsRoute
   AuthenticatedAdminDespreProiectRoute: typeof AuthenticatedAdminDespreProiectRoute
   AuthenticatedAdminHeritageRoute: typeof AuthenticatedAdminHeritageRoute
   AuthenticatedAdminIstoriaPloiestiuluiRoute: typeof AuthenticatedAdminIstoriaPloiestiuluiRoute
@@ -773,6 +794,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdminAntitezaRoute: AuthenticatedAdminAntitezaRoute,
+  AuthenticatedAdminArchitectsRoute: AuthenticatedAdminArchitectsRoute,
   AuthenticatedAdminDespreProiectRoute: AuthenticatedAdminDespreProiectRoute,
   AuthenticatedAdminHeritageRoute: AuthenticatedAdminHeritageRoute,
   AuthenticatedAdminIstoriaPloiestiuluiRoute:

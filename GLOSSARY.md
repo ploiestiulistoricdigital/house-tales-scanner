@@ -24,8 +24,18 @@ A classification of a Building, chosen from a list the admins maintain and shown
 _Avoid_: Category (that belongs to heritage items), type, label
 
 **Trail** (Traseu):
-All the Buildings that carry one Tag, shown together on a map. It has no visiting order.
+All the Buildings that share one Tag, or one Architect, shown together on a map. It has no visiting order; an Architect trail is listed by year built, which is only a reading order.
 _Avoid_: Route, tour, itinerary
+
+**Tag trail**:
+A Trail made of the Buildings that carry one Tag.
+
+**Architect trail**:
+A Trail made of the Buildings designed by one Architect. Only an Architect with two or more Buildings has one.
+
+**Architect** (Arhitect):
+A person or firm credited with designing a Building, chosen from a list the admins maintain. A Building has any number of Architects. An Architect may be linked to a Personality, but need not be.
+_Avoid_: Author, designer
 
 **Personality** (Personalitate):
 A person connected to Ploiești who has their own page in the catalog. One Personality is one person, never a family, a group or an event.
