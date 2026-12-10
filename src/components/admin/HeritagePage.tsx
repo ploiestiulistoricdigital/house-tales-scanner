@@ -25,6 +25,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 import { IstoriaContentSection } from "@/components/admin/IstoriaContentSection";
 import { categoriesFor, categoryRoute, type HeritageAdminVariant, type HeritageCategory } from "@/lib/heritage-categories";
 
@@ -45,7 +46,12 @@ export function HeritagePage({ variant = "general" }: { variant?: HeritageAdminV
   const { t } = useI18n();
   const deleteFn = useServerFn(deleteHeritageItem);
   const reorderFn = useServerFn(reorderHeritageItems);
-  const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string } | null>(null);
+  const deletion = useConfirmDelete<{ id: string; title: string }>({
+    run: (item) => deleteFn({ data: { id: item.id } }),
+    onDone: () => {
+      qc.invalidateQueries({ queryKey: ["admin-heritage-items"] });
+    },
+  });
   const [categorized, setCategorized] = useState<Record<string, AdminHeritageItem[]>>({});
 
   const sensors = useSensors(
@@ -83,13 +89,6 @@ export function HeritagePage({ variant = "general" }: { variant?: HeritageAdminV
     qc.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", search: { next: undefined }, replace: true });
-  }
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    await deleteFn({ data: { id: pendingDelete.id } });
-    setPendingDelete(null);
-    qc.invalidateQueries({ queryKey: ["admin-heritage-items"] });
   }
 
   async function handleDragEnd(event: DragEndEvent) {
@@ -184,7 +183,7 @@ export function HeritagePage({ variant = "general" }: { variant?: HeritageAdminV
                             displayOrder={index}
                             detailRoute={categoryRoute[item.category]}
                             isIstoria={isIstoria}
-                            onDelete={() => setPendingDelete({ id: item.id, title: item.title })}
+                            onDelete={() => deletion.request({ id: item.id, title: item.title })}
                             t={t}
                           />
                         ))}
@@ -199,12 +198,10 @@ export function HeritagePage({ variant = "general" }: { variant?: HeritageAdminV
       </div>
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...deletion.dialogProps}
         title={t("admin.confirmDelete.title")}
-        description={pendingDelete ? t("admin.confirmDelete", { name: pendingDelete.title }) : undefined}
+        description={deletion.pending ? t("admin.confirmDelete", { name: deletion.pending.title }) : undefined}
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDelete}
       />
     </div>
   );

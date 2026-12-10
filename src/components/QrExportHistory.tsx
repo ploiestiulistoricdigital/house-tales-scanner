@@ -6,12 +6,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { deleteQrExport } from "@/lib/qr-exports.functions";
 import { useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 
 export function QrExportHistory({ buildingId }: { buildingId: string }) {
   const qc = useQueryClient();
   const del = useServerFn(deleteQrExport);
   const { t, locale } = useI18n();
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const deletion = useConfirmDelete<string>({
+    run: (exportId) => del({ data: { id: exportId } }),
+    onDone: () => {
+      qc.invalidateQueries({ queryKey: ["qr-exports", buildingId] });
+    },
+  });
 
   const { data: exports, isLoading } = useQuery({
     queryKey: ["qr-exports", buildingId],
@@ -25,13 +31,6 @@ export function QrExportHistory({ buildingId }: { buildingId: string }) {
       return data;
     },
   });
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    await del({ data: { id: pendingDelete } });
-    setPendingDelete(null);
-    qc.invalidateQueries({ queryKey: ["qr-exports", buildingId] });
-  }
 
 
   return (
@@ -70,7 +69,7 @@ export function QrExportHistory({ buildingId }: { buildingId: string }) {
               </a>
               <button
                 type="button"
-                onClick={() => setPendingDelete(e.id)}
+                onClick={() => deletion.request(e.id)}
                 className="p-2 rounded hover:bg-destructive/10 hover:text-destructive inline-flex items-center justify-center"
                 aria-label={t("qr.history.delete")}
               >
@@ -83,12 +82,10 @@ export function QrExportHistory({ buildingId }: { buildingId: string }) {
         <p className="text-sm text-muted-foreground">{t("qr.history.empty")}</p>
       )}
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...deletion.dialogProps}
         title={t("qr.history.confirmDelete.title")}
         description={t("qr.history.confirmDelete")}
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDelete}
       />
     </div>
   );

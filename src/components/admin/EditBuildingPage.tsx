@@ -21,6 +21,7 @@ import {
 } from "@/lib/building-relations";
 import { useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 import { toast } from "sonner";
 
 export function EditBuildingPage({ id }: { id: string }) {
@@ -34,7 +35,12 @@ export function EditBuildingPage({ id }: { id: string }) {
   const { translateField } = useTranslateField();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pendingDeleteImg, setPendingDeleteImg] = useState<string | null>(null);
+  const imageDeletion = useConfirmDelete<string>({
+    run: (imageId) => delImg({ data: { id: imageId } }),
+    onDone: () => {
+      qc.invalidateQueries({ queryKey: ["building-images", id] });
+    },
+  });
   const [newImgUrl, setNewImgUrl] = useState("");
   const [newImgCaption, setNewImgCaption] = useState("");
   const [newImgCaptionEn, setNewImgCaptionEn] = useState("");
@@ -213,13 +219,6 @@ export function EditBuildingPage({ id }: { id: string }) {
     }
   }
 
-  async function confirmDeleteImage() {
-    if (!pendingDeleteImg) return;
-    await delImg({ data: { id: pendingDeleteImg } });
-    setPendingDeleteImg(null);
-    qc.invalidateQueries({ queryKey: ["building-images", id] });
-  }
-
 
 
   if (loadError) {
@@ -322,7 +321,7 @@ export function EditBuildingPage({ id }: { id: string }) {
                             <Pencil className="h-4 w-4" />
                           </button>
                           <button
-                            onClick={() => setPendingDeleteImg(img.id)}
+                            onClick={() => imageDeletion.request(img.id)}
                             className="p-2 hover:bg-destructive/10 hover:text-destructive rounded inline-flex items-center justify-center"
                             aria-label={t("gallery.deleteImage")}
                           >
@@ -402,12 +401,10 @@ export function EditBuildingPage({ id }: { id: string }) {
       </div>
 
       <ConfirmDialog
-        open={pendingDeleteImg !== null}
-        onOpenChange={(o) => !o && setPendingDeleteImg(null)}
+        {...imageDeletion.dialogProps}
         title={t("gallery.confirmDelete.title")}
         description={t("gallery.confirmDelete")}
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDeleteImage}
       />
     </div>
   );

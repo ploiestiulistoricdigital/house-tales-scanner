@@ -8,13 +8,19 @@ import { Plus, Pencil, Trash2, LogOut } from "lucide-react";
 import { useState } from "react";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 
 export function AntitezaPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { t } = useI18n();
   const deleteFn = useServerFn(deleteAntitezaPair);
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const deletion = useConfirmDelete<string>({
+    run: (id) => deleteFn({ data: { id } }),
+    onDone: () => {
+      qc.invalidateQueries({ queryKey: ["admin-antiteza-pairs"] });
+    },
+  });
 
   const { data: adminCheck, isLoading: checkingAdmin } = useIsAdmin();
 
@@ -37,13 +43,6 @@ export function AntitezaPage() {
     qc.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", search: { next: undefined }, replace: true });
-  }
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    await deleteFn({ data: { id: pendingDelete } });
-    setPendingDelete(null);
-    qc.invalidateQueries({ queryKey: ["admin-antiteza-pairs"] });
   }
 
   if (checkingAdmin) {
@@ -114,7 +113,7 @@ export function AntitezaPage() {
                     <Pencil className="h-4 w-4" />
                   </Link>
                   <button
-                    onClick={() => setPendingDelete(pair.id)}
+                    onClick={() => deletion.request(pair.id)}
                     className="p-2 hover:bg-destructive/10 hover:text-destructive rounded inline-flex items-center justify-center"
                     aria-label={t("admin.delete")}
                     title={t("admin.delete")}
@@ -129,12 +128,10 @@ export function AntitezaPage() {
       </div>
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...deletion.dialogProps}
         title={t("antiteza.admin.confirmDelete.title")}
         description={t("antiteza.admin.confirmDelete")}
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDelete}
       />
     </div>
   );
