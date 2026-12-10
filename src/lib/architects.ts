@@ -2,7 +2,7 @@
 
 export type Architect = { id: string; name: string; slug: string; personality_id: string | null };
 
-/** Columns to select for an Architect. */
+/** Columns to select for an Architect. A Trail also embeds `personality:heritage_items!personality_id(slug)`. */
 export const ARCHITECT_COLUMNS = "id, name, slug, personality_id";
 
 const fold = (s: string) =>
@@ -37,11 +37,11 @@ export function orderForTrail<B extends { title: string; year_built: string | nu
 }
 
 /** Architects with a Trail: two or more Buildings. */
-export function architectsWithTrail(
-  buildings: { architects: Architect[] }[],
+export function architectsWithTrail<A extends Architect>(
+  buildings: { architects: A[] }[],
   lang = "ro",
-): Architect[] {
-  const counts = new Map<string, { architect: Architect; n: number }>();
+): A[] {
+  const counts = new Map<string, { architect: A; n: number }>();
   for (const b of buildings)
     for (const a of b.architects) {
       const entry = counts.get(a.id) ?? { architect: a, n: 0 };
@@ -79,8 +79,8 @@ export function resolveArchitectNames(
 }
 
 /** Flattens the `building_architects(architects(...))` embed returned by Supabase. */
-export function embeddedArchitects(
-  rows: { architects: Architect | null }[] | null | undefined,
-): Architect[] {
+export function embeddedArchitects<A extends Architect>(
+  rows: { architects: A | null }[] | null | undefined,
+): A[] {
   return (rows ?? []).flatMap((row) => (row.architects ? [row.architects] : []));
 }
