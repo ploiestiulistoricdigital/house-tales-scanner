@@ -8,6 +8,7 @@ import { createTag, deleteTag, updateTag } from "@/lib/tags.functions";
 import { sortTags, TAG_COLUMNS, type Tag } from "@/lib/tags";
 import { useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 
 type TagRow = Tag & { building_tags: { count: number }[] };
 
@@ -23,7 +24,13 @@ export function TagsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [values, setValues] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<TagRow | null>(null);
+  const deletion = useConfirmDelete<TagRow>({
+    run: (tag) => remove({ data: { id: tag.id } }),
+    onDone: (tag) => {
+      if (editingId === tag.id) reset();
+      refresh();
+    },
+  });
 
   const {
     data: tags,
@@ -81,19 +88,6 @@ export function TagsPage() {
       );
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    const { id } = pendingDelete;
-    setPendingDelete(null);
-    try {
-      await remove({ data: { id } });
-      if (editingId === id) reset();
-      refresh();
-    } catch (e: any) {
-      toast.error(e?.message ?? t("form.saveFailed"));
     }
   }
 
@@ -186,7 +180,7 @@ export function TagsPage() {
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
-                          onClick={() => setPendingDelete(tag)}
+                          onClick={() => deletion.request(tag)}
                           className="p-2 hover:bg-destructive/10 hover:text-destructive rounded inline-flex items-center justify-center"
                           aria-label={`${t("admin.delete")}: ${tag.name}`}
                           title={t("admin.delete")}
@@ -204,16 +198,14 @@ export function TagsPage() {
       </div>
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...deletion.dialogProps}
         title={t("tags.admin.confirmDelete.title")}
         description={
-          pendingDelete
-            ? t("tags.admin.confirmDelete", { name: pendingDelete.name, n: countOf(pendingDelete) })
+          deletion.pending
+            ? t("tags.admin.confirmDelete", { name: deletion.pending.name, n: countOf(deletion.pending) })
             : undefined
         }
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDelete}
       />
     </div>
   );

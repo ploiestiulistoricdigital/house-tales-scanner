@@ -27,6 +27,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 import { toPlainText } from "@/lib/rich-text";
 
 type TeamMemberRow = {
@@ -44,7 +45,12 @@ export function AboutPage() {
   const updateContent = useServerFn(updateAboutContent);
   const deleteFn = useServerFn(deleteTeamMember);
   const reorderFn = useServerFn(reorderTeamMembers);
-  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
+  const deletion = useConfirmDelete<{ id: string; name: string }>({
+    run: (member) => deleteFn({ data: { id: member.id } }),
+    onDone: () => {
+      qc.invalidateQueries({ queryKey: ["admin-team-members"] });
+    },
+  });
   const [members, setMembers] = useState<TeamMemberRow[]>([]);
   const [contentSubmitting, setContentSubmitting] = useState(false);
   const [contentError, setContentError] = useState<string | null>(null);
@@ -103,13 +109,6 @@ export function AboutPage() {
     } finally {
       setContentSubmitting(false);
     }
-  }
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    await deleteFn({ data: { id: pendingDelete.id } });
-    setPendingDelete(null);
-    qc.invalidateQueries({ queryKey: ["admin-team-members"] });
   }
 
   async function handleDragEnd(event: DragEndEvent) {
@@ -206,7 +205,7 @@ export function AboutPage() {
                         <SortableTeamRow
                           key={member.id}
                           member={member}
-                          onDelete={() => setPendingDelete({ id: member.id, name: toPlainText(member.name) })}
+                          onDelete={() => deletion.request({ id: member.id, name: toPlainText(member.name) })}
                           t={t}
                         />
                       ))}
@@ -220,12 +219,10 @@ export function AboutPage() {
       </div>
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...deletion.dialogProps}
         title={t("about.admin.confirmDelete.title")}
-        description={pendingDelete ? t("about.admin.confirmDelete", { name: pendingDelete.name }) : undefined}
+        description={deletion.pending ? t("about.admin.confirmDelete", { name: deletion.pending.name }) : undefined}
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDelete}
       />
     </div>
   );

@@ -8,6 +8,7 @@ import { Plus, Pencil, Trash2, Copy, ExternalLink, LogOut, FileDown } from "luci
 import { useState } from "react";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 import { toast } from "sonner";
 import { blobToBase64, blobToDataUrl } from "@/lib/blob";
 import { buildingUrl, qrImageUrl } from "@/lib/building-url";
@@ -18,7 +19,12 @@ export function AdminPage() {
   const { t } = useI18n();
   const deleteFn = useServerFn(deleteBuilding);
   const [copied, setCopied] = useState<string | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
+  const deletion = useConfirmDelete<{ id: string; name: string }>({
+    run: (b) => deleteFn({ data: { id: b.id } }),
+    onDone: () => {
+      qc.invalidateQueries({ queryKey: ["admin-buildings"] });
+    },
+  });
   const [exporting, setExporting] = useState(false);
 
   const { data: adminCheck, isLoading: checkingAdmin } = useIsAdmin();
@@ -44,13 +50,6 @@ export function AdminPage() {
     qc.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", search: { next: undefined }, replace: true });
-  }
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    await deleteFn({ data: { id: pendingDelete.id } });
-    setPendingDelete(null);
-    qc.invalidateQueries({ queryKey: ["admin-buildings"] });
   }
 
 
@@ -296,7 +295,7 @@ export function AdminPage() {
                           <Pencil className="h-4 w-4" />
                         </Link>
                         <button
-                          onClick={() => setPendingDelete({ id: b.id, name: b.name })}
+                          onClick={() => deletion.request({ id: b.id, name: b.name })}
                           className="p-2 hover:bg-destructive/10 hover:text-destructive rounded inline-flex items-center justify-center"
                           aria-label={t("admin.deleteBuilding")}
                           title={t("admin.delete")}
@@ -316,16 +315,14 @@ export function AdminPage() {
       </div>
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...deletion.dialogProps}
         title={t("admin.confirmDelete.title")}
         description={
-          pendingDelete
-            ? t("admin.confirmDelete", { name: pendingDelete.name })
+          deletion.pending
+            ? t("admin.confirmDelete", { name: deletion.pending.name })
             : undefined
         }
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDelete}
       />
     </div>
   );

@@ -13,6 +13,7 @@ import {
 import { ARCHITECT_COLUMNS, sortArchitects, type Architect } from "@/lib/architects";
 import { useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useConfirmDelete } from "@/lib/use-confirm-delete";
 
 type Row = Architect & { building_architects: { count: number }[] };
 
@@ -29,7 +30,13 @@ export function ArchitectsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [values, setValues] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<Row | null>(null);
+  const deletion = useConfirmDelete<Row>({
+    run: (architect) => remove({ data: { id: architect.id } }),
+    onDone: (architect) => {
+      if (editingId === architect.id) reset();
+      refresh();
+    },
+  });
   const [merging, setMerging] = useState<{ from: Row; into: string } | null>(null);
 
   const { data: architects, isLoading, isError } = useQuery({
@@ -102,19 +109,6 @@ export function ArchitectsPage() {
       failure(e);
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    const { id } = pendingDelete;
-    setPendingDelete(null);
-    try {
-      await remove({ data: { id } });
-      if (editingId === id) reset();
-      refresh();
-    } catch (e) {
-      failure(e);
     }
   }
 
@@ -244,7 +238,7 @@ export function ArchitectsPage() {
                           <GitMerge className="h-4 w-4" />
                         </button>
                         <button
-                          onClick={() => setPendingDelete(a)}
+                          onClick={() => deletion.request(a)}
                           className="p-2 hover:bg-destructive/10 hover:text-destructive rounded inline-flex items-center justify-center"
                           aria-label={`${t("admin.delete")}: ${a.name}`}
                           title={t("admin.delete")}
@@ -302,19 +296,17 @@ export function ArchitectsPage() {
       )}
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...deletion.dialogProps}
         title={t("architects.admin.confirmDelete.title")}
         description={
-          pendingDelete
+          deletion.pending
             ? t("architects.admin.confirmDelete", {
-                name: pendingDelete.name,
-                n: countOf(pendingDelete),
+                name: deletion.pending.name,
+                n: countOf(deletion.pending),
               })
             : undefined
         }
         confirmLabel={t("common.delete")}
-        onConfirm={confirmDelete}
       />
     </div>
   );

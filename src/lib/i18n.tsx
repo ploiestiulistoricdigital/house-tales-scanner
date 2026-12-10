@@ -164,6 +164,7 @@ const RO: Dict = {
   "common.cancel": "Anulează",
   "common.confirm": "Confirmă",
   "common.delete": "Șterge",
+  "common.deleteFailed": "Ștergerea a eșuat",
 
   // New / Edit
   "form.newBuilding": "Clădire nouă",
@@ -570,6 +571,7 @@ const EN: Dict = {
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
   "common.delete": "Delete",
+  "common.deleteFailed": "Delete failed",
 
   "form.newBuilding": "New building",
   "form.create": "Create",
@@ -967,6 +969,7 @@ const FR: Dict = {
   "common.cancel": "Annuler",
   "common.confirm": "Confirmer",
   "common.delete": "Supprimer",
+  "common.deleteFailed": "La suppression a échoué",
 
   "form.newBuilding": "Nouveau bâtiment",
   "form.create": "Créer",
