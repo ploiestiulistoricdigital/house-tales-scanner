@@ -228,7 +228,6 @@ export type Database = {
           address_en: string | null
           address_fr: string | null
           approximate_location: string | null
-          architect: string | null
           cover_image_url: string | null
           created_at: string
           history: string | null
@@ -252,7 +251,6 @@ export type Database = {
           address_en?: string | null
           address_fr?: string | null
           approximate_location?: string | null
-          architect?: string | null
           cover_image_url?: string | null
           created_at?: string
           history?: string | null
@@ -276,7 +274,6 @@ export type Database = {
           address_en?: string | null
           address_fr?: string | null
           approximate_location?: string | null
-          architect?: string | null
           cover_image_url?: string | null
           created_at?: string
           history?: string | null
