@@ -5,6 +5,7 @@
 // and browser-safe: it is shared by the public pages, the admin and the MCP
 // tools.
 import type { Architect } from "./architects";
+import { fold } from "./fold";
 import type { Tag } from "./tags";
 
 /** Columns to select for a Tag. */
@@ -64,8 +65,7 @@ export function architectIds(rows: { architect_id: string }[] | null | undefined
 }
 
 const exact = (s: string) => s.normalize("NFC").trim().toLocaleLowerCase("ro");
-const folded = (s: string) =>
-  s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLocaleLowerCase("ro");
+const folded = (s: string) => fold(s).trim();
 
 /**
  * Matches names to existing Tags or Architects, ignoring case. An exact match

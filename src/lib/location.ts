@@ -1,5 +1,7 @@
 // A Building's Location is stored as "latitude, longitude", the form Google Maps
 // gives when you copy a point.
+import { fold } from "./fold";
+
 const COORDINATES = /^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/;
 
 export const LOCATION_ERROR = "Expected coordinates like 44.9416, 26.0225";
@@ -20,7 +22,7 @@ function mapsQuery(location: string | null | undefined, address: string | null |
   if (location) return location.replace(/\s/g, "");
   const text = address?.trim();
   if (!text) return null;
-  const plain = text.normalize("NFD").replace(/\p{M}/gu, "");
+  const plain = fold(text);
   return /ploiesti/i.test(plain) ? text : `${text}, Ploiești`;
 }
 

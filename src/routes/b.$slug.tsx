@@ -13,34 +13,8 @@ import type { Tag } from "@/lib/tags";
 import type { Architect } from "@/lib/architects";
 import { architectEmbed, flattenArchitects, flattenTags, TAG_EMBED } from "@/lib/building-relations";
 
-type Building = {
-  id: string;
-  slug: string;
-  name: string;
-  name_en: string | null;
-  name_fr: string | null;
-  address: string | null;
-  address_en: string | null;
-  address_fr: string | null;
-  location: string | null;
-  year_built: string | null;
-  short_description: string | null;
-  short_description_en: string | null;
-  short_description_fr: string | null;
-  history: string | null;
-  history_en: string | null;
-  history_fr: string | null;
-  cover_image_url: string | null;
-};
-
-type Img = { id: string; image_url: string; caption: string | null; caption_en: string | null; caption_fr: string | null };
-
-/** An Architect shown on the page; it links to a Trail only when it has one. */
-type PageArchitect = Architect & { hasTrail: boolean };
-
-async function loadBuilding(
-  slug: string,
-): Promise<{ building: Building; images: Img[]; tags: Tag[]; architects: PageArchitect[] }> {
+// The page's types come from the select below, so a column added to or dropped from it shows up here.
+async function loadBuilding(slug: string) {
   const { data, error } = await supabase
     .from("buildings")
     .select(
@@ -53,8 +27,8 @@ async function loadBuilding(
   if (!data) throw notFound();
   const { building_images, building_tags, building_architects, ...building } = data;
   return {
-    building: building as Building,
-    images: (building_images ?? []) as Img[],
+    building,
+    images: building_images ?? [],
     tags: flattenTags(building_tags),
     architects: flattenArchitects(building_architects).map(({ building_architects: n, ...a }) => ({
       ...a,
@@ -249,7 +223,7 @@ function BuildingPage() {
               </span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {images.map((img: Img) => {
+              {images.map((img) => {
                 const cap = localized(img, "caption", lang);
                 return (
                   <div key={img.id} className="flex flex-col">
