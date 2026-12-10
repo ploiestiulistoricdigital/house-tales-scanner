@@ -9,13 +9,12 @@ import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TrailMap } from "@/components/TrailMap";
 import { pick } from "@/components/HeritageListPage";
-import { embeddedTags, filterByTag, TAG_COLUMNS, tagName, tagsInUse } from "@/lib/tags";
+import { filterByTag, tagName, tagsInUse } from "@/lib/tags";
 import { groupByPoint, markerLabel, pointFor, trailIcon } from "@/lib/trail";
 import { directionsUrl } from "@/lib/location";
+import { architectEmbed, flattenArchitects, flattenTags, TAG_EMBED } from "@/lib/building-relations";
 import {
-  ARCHITECT_COLUMNS,
   architectsWithTrail,
-  embeddedArchitects,
   filterByArchitect,
   orderForTrail,
 } from "@/lib/architects";
@@ -30,7 +29,7 @@ async function fetchBuildings() {
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, approximate_location, cover_image_url, year_built, building_tags(tags(${TAG_COLUMNS})), building_architects(architects(${ARCHITECT_COLUMNS}, personality:heritage_items!personality_id(slug)))` as const,
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, approximate_location, cover_image_url, year_built, ${TAG_EMBED}, ${architectEmbed("personality:heritage_items!personality_id(slug)")}` as const,
     );
   if (error) {
     console.error(error);
@@ -38,8 +37,8 @@ async function fetchBuildings() {
   }
   return data.map(({ building_tags, building_architects, ...b }) => ({
     ...b,
-    tags: embeddedTags(building_tags),
-    architects: embeddedArchitects(building_architects),
+    tags: flattenTags(building_tags),
+    architects: flattenArchitects(building_architects),
   }));
 }
 

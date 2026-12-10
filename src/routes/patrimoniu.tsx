@@ -5,7 +5,8 @@ import { useI18n } from "@/lib/i18n";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TagChips } from "@/components/TagChips";
-import { embeddedTags, filterByTag, TAG_COLUMNS, tagName, tagsInUse, type Tag } from "@/lib/tags";
+import { filterByTag, tagName, tagsInUse, type Tag } from "@/lib/tags";
+import { flattenTags, TAG_EMBED } from "@/lib/building-relations";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
@@ -39,14 +40,14 @@ async function fetchBuildings(): Promise<BuildingSummary[] | null> {
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      `id, slug, name, name_en, name_fr, address, address_en, address_fr, short_description, short_description_en, short_description_fr, cover_image_url, year_built, building_tags(tags(${TAG_COLUMNS}))` as const,
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, short_description, short_description_en, short_description_fr, cover_image_url, year_built, ${TAG_EMBED}` as const,
     )
     .order("name");
   if (error) {
     console.error(error);
     return null;
   }
-  return data.map(({ building_tags, ...b }) => ({ ...b, tags: embeddedTags(building_tags) }));
+  return data.map(({ building_tags, ...b }) => ({ ...b, tags: flattenTags(building_tags) }));
 }
 
 export const Route = createFileRoute("/patrimoniu")({

@@ -45,7 +45,7 @@ export function TagsPage() {
   function refresh() {
     qc.invalidateQueries({ queryKey: ["admin-tags"] });
     qc.removeQueries({ queryKey: ["tags"] });
-    qc.removeQueries({ queryKey: ["building-tags"] });
+    qc.removeQueries({ queryKey: ["building"] });
   }
 
   function reset() {

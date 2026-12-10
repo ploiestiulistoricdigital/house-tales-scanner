@@ -1,8 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { embeddedArchitectNames } from "./architect-helpers";
-import { embeddedTagNames } from "./tag-helpers";
+import { clientFor } from "../admin";
+import {
+  ARCHITECT_NAMES_EMBED,
+  TAG_NAMES_EMBED,
+  architectNames,
+  tagNames,
+} from "../../building-relations";
 
 export default defineTool({
   name: "get_building",
@@ -13,17 +17,10 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ slug }, ctx) => {
-    const supabase = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_PUBLISHABLE_KEY!,
-      {
-        global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-        auth: { persistSession: false, autoRefreshToken: false },
-      },
-    );
+    const supabase = clientFor(ctx.getToken() ?? "");
     const { data: building, error } = await supabase
       .from("buildings")
-      .select("*, building_tags(tags(name)), building_architects(architects(name))")
+      .select(`*, ${TAG_NAMES_EMBED}, ${ARCHITECT_NAMES_EMBED}` as const)
       .eq("slug", slug)
       .maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -37,8 +34,8 @@ export default defineTool({
     const { building_tags, building_architects, ...fields } = building;
     const result = {
       ...fields,
-      tags: embeddedTagNames(building_tags),
-      architects: embeddedArchitectNames(building_architects),
+      tags: tagNames(building_tags),
+      architects: architectNames(building_architects),
       images: images ?? [],
     };
     return {

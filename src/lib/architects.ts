@@ -2,8 +2,9 @@
 
 export type Architect = { id: string; name: string; slug: string; personality_id: string | null };
 
-/** Columns to select for an Architect. A Trail also embeds `personality:heritage_items!personality_id(slug)`. */
-export const ARCHITECT_COLUMNS = "id, name, slug, personality_id";
+import { matchNames } from "./building-relations";
+
+export { ARCHITECT_COLUMNS } from "./building-relations";
 
 const fold = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLocaleLowerCase("ro");
@@ -62,25 +63,7 @@ export function filterByArchitect<B extends { architects: Architect[] }>(
   return buildings.filter((b) => b.architects.some((a) => a.id === architectId));
 }
 
-/** Matches Architect names, ignoring case and diacritics, to existing Architects. */
-export function resolveArchitectNames(
-  names: string[],
-  architects: Architect[],
-): { ids: string[]; unknown: string[] } {
-  const idByName = new Map(architects.map((a) => [fold(a.name), a.id]));
-  const ids = new Set<string>();
-  const unknown: string[] = [];
-  for (const name of names) {
-    const id = idByName.get(fold(name));
-    if (id) ids.add(id);
-    else unknown.push(name);
-  }
-  return { ids: [...ids], unknown };
-}
-
-/** Flattens the `building_architects(architects(...))` embed returned by Supabase. */
-export function embeddedArchitects<A extends Architect>(
-  rows: { architects: A | null }[] | null | undefined,
-): A[] {
-  return (rows ?? []).flatMap((row) => (row.architects ? [row.architects] : []));
+/** Matches Architect names to existing Architects, ignoring case; see `matchNames`. */
+export function resolveArchitectNames(names: string[], architects: Architect[]) {
+  return matchNames(names, architects);
 }
