@@ -31,6 +31,9 @@ export function AdminNav() {
           <Link to="/admin/tags" className={linkCls} activeProps={activeCls}>
             {t("tags.admin.title")}
           </Link>
+          <Link to="/admin/architects" className={linkCls} activeProps={activeCls}>
+            {t("architects.admin.title")}
+          </Link>
           <Link to="/admin/heritage" className={linkCls} activeProps={activeCls}>
             {t("heritageItems.admin.title")}
           </Link>
