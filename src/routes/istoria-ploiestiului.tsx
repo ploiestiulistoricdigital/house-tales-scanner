@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { HeritageListPage, fetchHeritageItems, pick } from "@/components/HeritageListPage";
+import { HeritageListPage, fetchHeritageItems } from "@/components/HeritageListPage";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
 
 type IstoriaArticle = {
@@ -44,8 +45,8 @@ export const Route = createFileRoute("/istoria-ploiestiului")({
 
 function IstoriaArticleView({ article }: { article: IstoriaArticle }) {
   const { t, lang } = useI18n();
-  const title = pick(lang, article.title, article.title_en, article.title_fr);
-  const description = pick(lang, article.description, article.description_en, article.description_fr);
+  const title = localized(article, "title", lang);
+  const description = localized(article, "description", lang);
   if (!title && !description && article.images.length === 0) return null;
 
   return (

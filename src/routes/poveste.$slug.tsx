@@ -2,9 +2,9 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
-import { pick } from "@/components/HeritageListPage";
 import type { HeritageCategory } from "@/components/HeritageItemForm";
 import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
 
@@ -113,8 +113,8 @@ function HeritageItemPage() {
   const item = Route.useLoaderData();
   const { t, lang } = useI18n();
 
-  const title = pick(lang, item.title, item.title_en, item.title_fr) ?? item.title;
-  const description = pick(lang, item.description, item.description_en, item.description_fr);
+  const title = localized(item, "title", lang) ?? item.title;
+  const description = localized(item, "description", lang);
   const backRoute = CATEGORY_BACK_ROUTE[item.category];
   const backLabelKey = CATEGORY_BACK_LABEL_KEY[item.category];
 

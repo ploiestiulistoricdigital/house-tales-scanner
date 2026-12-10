@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { MapPin, Landmark, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TagChips } from "@/components/TagChips";
@@ -75,21 +76,6 @@ export const Route = createFileRoute("/patrimoniu")({
 
 const PER_PAGE_OPTIONS = [6, 9, 12, 15];
 
-function pick(
-  lang: string,
-  ro: string | null | undefined,
-  en: string | null | undefined,
-  fr: string | null | undefined,
-): string | null {
-  const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
-  const r = clean(ro);
-  const e = clean(en);
-  const f = clean(fr);
-  if (lang === "en") return e ?? r ?? f ?? null;
-  if (lang === "fr") return f ?? r ?? e ?? null;
-  return r ?? e ?? f ?? null;
-}
-
 // Diacritic-insensitive matching (e.g. typing "Casa" should also match
 // "Căsuța…") — NFD-decompose accented letters into base + combining mark,
 // then strip the combining marks.
@@ -124,7 +110,7 @@ function BuildingSearch({ buildings }: { buildings: BuildingSummary[] }) {
     const q = normalizeSearchText(query);
     if (!q) return [];
     return buildings
-      .filter((b) => normalizeSearchText(pick(lang, b.name, b.name_en, b.name_fr) ?? b.name).includes(q))
+      .filter((b) => normalizeSearchText(localized(b, "name", lang) ?? b.name).includes(q))
       .slice(0, 8);
   }, [buildings, lang, query]);
 
@@ -138,7 +124,7 @@ function BuildingSearch({ buildings }: { buildings: BuildingSummary[] }) {
         <CommandList className="absolute top-full left-0 right-0 z-20 mt-1 rounded-md border border-border/70 bg-popover shadow-md">
           <CommandEmpty>{t("patrimoniu.search.empty")}</CommandEmpty>
           {matches.map((b) => {
-            const name = pick(lang, b.name, b.name_en, b.name_fr) ?? b.name;
+            const name = localized(b, "name", lang) ?? b.name;
             return (
               <CommandItem
                 key={b.id}
@@ -251,9 +237,9 @@ function Patrimoniu() {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {paginatedBuildings.map((b) => {
-                const name = pick(lang, b.name, b.name_en, b.name_fr) ?? b.name;
-                const address = pick(lang, b.address, b.address_en, b.address_fr);
-                const shortDesc = pick(lang, b.short_description, b.short_description_en, b.short_description_fr);
+                const name = localized(b, "name", lang) ?? b.name;
+                const address = localized(b, "address", lang);
+                const shortDesc = localized(b, "short_description", lang);
                 return (
                   <Link
                     key={b.id}

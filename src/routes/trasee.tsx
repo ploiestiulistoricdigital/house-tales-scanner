@@ -5,10 +5,10 @@ import { z } from "zod";
 import leafletCss from "leaflet/dist/leaflet.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { localized } from "@/lib/localized";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TrailMap } from "@/components/TrailMap";
-import { pick } from "@/components/HeritageListPage";
 import { filterByTag, tagName, tagsInUse } from "@/lib/tags";
 import { groupByPoint, markerLabel, pointFor, trailIcon } from "@/lib/trail";
 import { directionsUrl } from "@/lib/location";
@@ -95,8 +95,8 @@ function Trasee() {
     if (architectMode ? !activeArchitect : !activeTag) return [];
     const titled = picked.map((b) => ({
       ...b,
-      title: pick(lang, b.name, b.name_en, b.name_fr) ?? b.name,
-      place: pick(lang, b.address, b.address_en, b.address_fr),
+      title: localized(b, "name", lang) ?? b.name,
+      place: localized(b, "address", lang),
     }));
     // An Architect's Trail reads by year built; a Tag's alphabetically.
     return architectMode
