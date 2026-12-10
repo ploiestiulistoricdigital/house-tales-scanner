@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { checkIsAdmin } from "@/lib/buildings.functions";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import { updateAboutContent, deleteTeamMember, reorderTeamMembers } from "@/lib/about.functions";
 import { AboutContentForm, type AboutContentFormValues } from "@/components/AboutContentForm";
 import { Plus, Pencil, Trash2, LogOut, GripVertical, User } from "lucide-react";
@@ -44,7 +44,6 @@ export function AboutPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { t } = useI18n();
-  const checkAdmin = useServerFn(checkIsAdmin);
   const updateContent = useServerFn(updateAboutContent);
   const deleteFn = useServerFn(deleteTeamMember);
   const reorderFn = useServerFn(reorderTeamMembers);
@@ -58,26 +57,7 @@ export function AboutPage() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const { data: adminCheck, isLoading: checkingAdmin } = useQuery({
-    queryKey: ["is-admin"],
-    queryFn: async () => {
-      const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (userError || !userData.user) return { isAdmin: false };
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userData.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (error) throw error;
-      if (data) return { isAdmin: true };
-      try {
-        return await checkAdmin();
-      } catch {
-        return { isAdmin: false };
-      }
-    },
-  });
+  const { data: adminCheck, isLoading: checkingAdmin } = useIsAdmin();
 
   const { data: content } = useQuery({
     queryKey: ["admin-about-content"],

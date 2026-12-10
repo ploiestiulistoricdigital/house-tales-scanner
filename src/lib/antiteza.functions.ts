@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertRateLimit } from "@/lib/rate-limit";
-import type { Database } from "@/integrations/supabase/types";
+import { requireAdmin } from "@/lib/require-admin";
 
 const antitezaPairInput = z.object({
   before_image_url: z.string().url().max(2000),
@@ -17,23 +14,11 @@ const antitezaPairInput = z.object({
   sort_order: z.number().int().min(0).max(9999).default(0),
 });
 
-async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: string }) {
-  const { data, error } = await ctx.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", ctx.userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Forbidden: admin role required");
-}
 
 export const createAntitezaPair = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "antiteza" })])
   .inputValidator((d: z.infer<typeof antitezaPairInput>) => antitezaPairInput.parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "antiteza:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("antiteza_pairs")
@@ -45,13 +30,11 @@ export const createAntitezaPair = createServerFn({ method: "POST" })
   });
 
 export const updateAntitezaPair = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "antiteza" })])
   .inputValidator((d: z.infer<typeof antitezaPairInput> & { id: string }) =>
     z.object({ id: z.string().uuid() }).merge(antitezaPairInput).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "antiteza:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { id, ...rest } = data;
     const { data: row, error } = await supabaseAdmin
@@ -65,11 +48,9 @@ export const updateAntitezaPair = createServerFn({ method: "POST" })
   });
 
 export const deleteAntitezaPair = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "antiteza" })])
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "antiteza:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("antiteza_pairs").delete().eq("id", data.id);
     if (error) throw new Error(error.message);

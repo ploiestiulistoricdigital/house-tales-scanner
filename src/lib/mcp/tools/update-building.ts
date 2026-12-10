@@ -1,6 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { authorizeAdmin, isToolFailure } from "../admin";
 import { locationInput, safeImageUrl } from "./validation";
 import { findTagIds, tagsInput } from "./tag-helpers";
 import { architectsInput, findArchitectIds } from "./architect-helpers";
@@ -25,22 +25,9 @@ export default defineTool({
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   handler: async ({ id, tags, architects, location, ...rest }, ctx) => {
-    if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Neautentificat." }], isError: true };
-    const supabase = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_PUBLISHABLE_KEY!,
-      {
-        global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-        auth: { persistSession: false, autoRefreshToken: false },
-      },
-    );
-    const { data: isAdmin } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", ctx.getUserId())
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!isAdmin) return { content: [{ type: "text", text: "Necesită rol de administrator." }], isError: true };
+    const auth = await authorizeAdmin(ctx);
+    if (isToolFailure(auth)) return auth;
+    const { supabase } = auth;
 
     // Resolve before writing, so an unknown tag changes nothing.
     const found = await findTagIds(supabase, tags);

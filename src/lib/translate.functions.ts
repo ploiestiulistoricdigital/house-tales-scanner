@@ -1,20 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertRateLimit } from "@/lib/rate-limit";
-import type { Database } from "@/integrations/supabase/types";
+import { requireAdmin } from "@/lib/require-admin";
 
-async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: string }) {
-  const { data, error } = await ctx.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", ctx.userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Forbidden: admin role required");
-}
+// Long fields are chunked client-side (~1500 chars/request) before reaching
+// here, so a single max-length history translation can already be ~35
+// requests; "fill language" fires that for 4 fields at once. Limit is sized
+// to comfortably cover that burst while still bounding runaway automation.
+const TRANSLATE_LIMIT = { key: "translateText", max: 150, windowSeconds: 600 };
 
 const Input = z.object({
   text: z.string().min(1).max(20000),
@@ -28,15 +20,9 @@ const TARGET_NAME: Record<"en" | "ro" | "fr", string> = {
 };
 
 export const translateText = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "translate", limit: TRANSLATE_LIMIT })])
   .inputValidator((data: unknown) => Input.parse(data))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    // Long fields are chunked client-side (~1500 chars/request) before reaching
-    // here, so a single max-length history translation can already be ~35
-    // requests; "fill language" fires that for 4 fields at once. Limit is sized
-    // to comfortably cover that burst while still bounding runaway automation.
-    await assertRateLimit(context.userId, "translateText", 150, 600);
+  .handler(async ({ data }) => {
     const key = process.env.ANTHROPIC_API_KEY;
     if (!key) throw new Error("Missing ANTHROPIC_API_KEY");
 

@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertRateLimit } from "@/lib/rate-limit";
-import type { Database } from "@/integrations/supabase/types";
+import { requireAdmin } from "@/lib/require-admin";
 
 const istoriaContentInput = z.object({
   title: z.string().trim().max(200).default(""),
@@ -15,23 +12,11 @@ const istoriaContentInput = z.object({
   images: z.array(z.string().url().max(2000)).max(50).default([]),
 });
 
-async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: string }) {
-  const { data, error } = await ctx.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", ctx.userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Forbidden: admin role required");
-}
 
 export const updateIstoriaContent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "istoria" })])
   .inputValidator((d: z.input<typeof istoriaContentInput>) => istoriaContentInput.parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "istoria:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
     const { images, ...rest } = data;
