@@ -10,6 +10,7 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { useTranslateField } from "@/lib/use-translate-field";
 import { SLUG_RE, slugify } from "@/lib/slug";
 import { normalizeLocation } from "@/lib/location";
+import { RICH_FIELDS, isRichField } from "@/lib/rich-fields";
 import { toEditableHtml } from "@/lib/rich-text";
 
 export type BuildingFormValues = {
@@ -36,7 +37,6 @@ export type BuildingFormValues = {
 type TranslatableField = "name" | "address" | "short_description" | "history";
 type FormLang = "ro" | "en" | "fr";
 const FORM_LANGS: FormLang[] = ["ro", "en", "fr"];
-const RICH_TEXT_FIELDS: TranslatableField[] = ["history"];
 
 function fieldKey(field: TranslatableField, lang: FormLang): keyof BuildingFormValues {
   if (lang === "ro") return field as keyof BuildingFormValues;
@@ -95,7 +95,7 @@ export function BuildingForm({
   const { translateField, fillLanguage } = useTranslateField();
 
   async function handleFillLang(target: "fr" | "en") {
-    const fields = (["name", "address", "short_description", "history"] as TranslatableField[]).map((name) => ({ name, rich: RICH_TEXT_FIELDS.includes(name) }));
+    const fields = (["name", "address", "short_description", "history"] as TranslatableField[]).map((name) => ({ name, rich: isRichField(RICH_FIELDS.building, name) }));
     const setBusy = target === "fr" ? setFillingFr : setFillingEn;
     setBusy(true);
     try {
@@ -130,7 +130,7 @@ export function BuildingForm({
     }
     setTranslating({ field, source, target });
     try {
-      const translated = await translateField(text, target, { rich: RICH_TEXT_FIELDS.includes(field) });
+      const translated = await translateField(text, target, { rich: isRichField(RICH_FIELDS.building, field) });
       setV((p) => ({ ...p, [destKey]: translated }));
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));

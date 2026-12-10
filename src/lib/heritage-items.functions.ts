@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireAdmin } from "@/lib/require-admin";
+import { RICH_FIELDS } from "@/lib/rich-fields";
+import { sanitizeRichFields } from "@/lib/rich-text";
 import type { Database } from "@/integrations/supabase/types";
 
 const HERITAGE_CATEGORIES = [
@@ -25,18 +27,6 @@ const heritageItemInput = z.object({
   images: z.array(z.string().url().max(2000)).max(50).optional(),
 });
 
-function sanitizeDescriptions<T extends { description?: string | null; description_en?: string | null; description_fr?: string | null }>(
-  data: T,
-  sanitize: (html: string) => string,
-): T {
-  return {
-    ...data,
-    description: data.description != null ? sanitize(data.description) : data.description,
-    description_en: data.description_en != null ? sanitize(data.description_en) : data.description_en,
-    description_fr: data.description_fr != null ? sanitize(data.description_fr) : data.description_fr,
-  };
-}
-
 async function replaceItemImages(
   supabaseAdmin: SupabaseClient<Database>,
   itemId: string,
@@ -58,9 +48,8 @@ export const createHeritageItem = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof heritageItemInput>) => heritageItemInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
     const { images, ...rest } = data;
-    const payload = { ...sanitizeDescriptions(rest, sanitizeRichText), image_url: rest.image_url || null };
+    const payload = { ...sanitizeRichFields(rest, RICH_FIELDS.heritage_item), image_url: rest.image_url || null };
     const { data: row, error } = await supabaseAdmin
       .from("heritage_items")
       .insert(payload)
@@ -78,9 +67,8 @@ export const updateHeritageItem = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
     const { id, images, ...rest } = data;
-    const payload = { ...sanitizeDescriptions(rest, sanitizeRichText), image_url: rest.image_url || null };
+    const payload = { ...sanitizeRichFields(rest, RICH_FIELDS.heritage_item), image_url: rest.image_url || null };
     const { data: row, error } = await supabaseAdmin
       .from("heritage_items")
       .update(payload)

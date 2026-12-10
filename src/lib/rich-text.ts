@@ -20,6 +20,25 @@ export function sanitizeRichText(html: string): string {
   return out;
 }
 
+// Every rich field also has an English and a French variant, `field_en` and `field_fr`.
+const LANGUAGE_SUFFIXES = ["", "_en", "_fr"];
+
+/**
+ * Sanitizes the rich `fields` of `data` and their language variants. Only
+ * strings are touched: null, undefined and absent keys stay as they are, and
+ * the other fields come back unchanged. `data` itself is not modified.
+ */
+export function sanitizeRichFields<T extends object>(data: T, fields: readonly string[]): T {
+  const out = { ...data } as Record<string, unknown>;
+  for (const field of fields) {
+    for (const suffix of LANGUAGE_SUFFIXES) {
+      const value = out[field + suffix];
+      if (typeof value === "string") out[field + suffix] = sanitizeRichText(value);
+    }
+  }
+  return out as T;
+}
+
 export function looksLikeHtml(text: string): boolean {
   return /<[a-z][\s\S]*>/i.test(text);
 }
