@@ -6,7 +6,8 @@ import { useI18n } from "@/lib/i18n";
 import { localized } from "@/lib/localized";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
+import { toPlainText } from "@/lib/rich-text";
+import { RichText } from "@/components/RichText";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 type AboutContent = {
@@ -28,17 +29,6 @@ type TeamMember = {
   role_fr: string | null;
   photo_url: string | null;
 };
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, "").trim();
-}
-
-function RichBlock({ value, className }: { value: string; className?: string }) {
-  if (looksLikeHtml(value)) {
-    return <div className={className} dangerouslySetInnerHTML={{ __html: sanitizeRichText(value) }} />;
-  }
-  return <div className={`${className ?? ""} whitespace-pre-line`}>{value}</div>;
-}
 
 async function loadAboutPage(): Promise<{ content: AboutContent | null; team: TeamMember[] }> {
   const [contentRes, teamRes] = await Promise.all([
@@ -87,22 +77,7 @@ function DespreProiect() {
           {title || t("nav.despreProiect")}
         </h1>
 
-        {description &&
-          (looksLikeHtml(description) ? (
-            <div
-              className="rich-text-content max-w-none font-serif text-foreground text-lg leading-[1.7] mb-12"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichText(description) }}
-            />
-          ) : (
-            <div className="rich-text-content max-w-none font-serif text-foreground text-lg leading-[1.7] mb-12">
-              {description
-                .split(/\n\s*\n/)
-                .filter(Boolean)
-                .map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
-                ))}
-            </div>
-          ))}
+        {description && <RichText value={description} className="rich-text-content max-w-none font-serif text-foreground text-lg leading-[1.7] mb-12" />}
 
         {team.length > 0 && (
           <>
@@ -132,7 +107,7 @@ function DespreProiect() {
                         <User className="h-10 w-10" />
                       </div>
                     )}
-                    <RichBlock value={name} className="mt-3 font-display text-base font-semibold [&_p]:m-0" />
+                    <RichText plain="pre-line" value={name} className="mt-3 font-display text-base font-semibold [&_p]:m-0" />
                   </button>
                 );
               })}
@@ -145,7 +120,7 @@ function DespreProiect() {
         <DialogContent className="max-w-md">
           {selectedMember && (
             <div className="flex flex-col items-center text-center">
-              <DialogTitle className="sr-only">{stripHtml(selectedName ?? selectedMember.name)}</DialogTitle>
+              <DialogTitle className="sr-only">{toPlainText(selectedName ?? selectedMember.name)}</DialogTitle>
               {selectedMember.photo_url ? (
                 <img
                   src={selectedMember.photo_url}
@@ -157,9 +132,9 @@ function DespreProiect() {
                   <User className="h-16 w-16" />
                 </div>
               )}
-              <RichBlock value={selectedName ?? selectedMember.name} className="mt-4 font-display text-xl font-semibold [&_p]:m-0" />
+              <RichText plain="pre-line" value={selectedName ?? selectedMember.name} className="mt-4 font-display text-xl font-semibold [&_p]:m-0" />
               {selectedRole && (
-                <RichBlock
+                <RichText plain="pre-line"
                   value={selectedRole}
                   className="mt-3 text-base text-muted-foreground leading-relaxed text-left [&_p]:mb-2 last:[&_p]:mb-0"
                 />

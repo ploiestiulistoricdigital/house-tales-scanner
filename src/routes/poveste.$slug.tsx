@@ -6,7 +6,7 @@ import { localized } from "@/lib/localized";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import type { HeritageCategory } from "@/components/HeritageItemForm";
-import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
+import { RICH_BODY_CLASS, RichText } from "@/components/RichText";
 
 type HeritageItem = {
   id: string;
@@ -173,22 +173,7 @@ function HeritageItemPage() {
       </div>
 
       <article className="flex-1 mx-auto max-w-2xl px-4 py-10 sm:py-12 w-full">
-        {description &&
-          (looksLikeHtml(description) ? (
-            <div
-              className="rich-text-content max-w-none font-serif text-foreground text-lg sm:text-xl leading-[1.7]"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichText(description) }}
-            />
-          ) : (
-            <div className="rich-text-content max-w-none font-serif text-foreground text-lg sm:text-xl leading-[1.7]">
-              {description
-                .split(/\n\s*\n/)
-                .filter(Boolean)
-                .map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
-                ))}
-            </div>
-          ))}
+        {description && <RichText value={description} className={RICH_BODY_CLASS} />}
       </article>
 
       {item.images.length > 0 && (

@@ -7,7 +7,7 @@ import { localized } from "@/lib/localized";
 import { PlaceLink } from "@/components/PlaceLink";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
-import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
+import { RICH_BODY_CLASS, RichText } from "@/components/RichText";
 import { TagChips } from "@/components/TagChips";
 import type { Tag } from "@/lib/tags";
 import type { Architect } from "@/lib/architects";
@@ -238,22 +238,7 @@ function BuildingPage() {
           <span className="font-display text-accent text-xl">✦</span>
         </div>
 
-        {history &&
-          (looksLikeHtml(history) ? (
-            <div
-              className="rich-text-content max-w-none font-serif text-foreground text-lg sm:text-xl leading-[1.7]"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichText(history) }}
-            />
-          ) : (
-            <div className="rich-text-content max-w-none font-serif text-foreground text-lg sm:text-xl leading-[1.7]">
-              {history
-                .split(/\n\s*\n/)
-                .filter(Boolean)
-                .map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
-                ))}
-            </div>
-          ))}
+        {history && <RichText value={history} className={RICH_BODY_CLASS} />}
 
         {images.length > 0 && (
           <section className="mt-16">

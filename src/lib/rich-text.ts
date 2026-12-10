@@ -43,6 +43,20 @@ export function looksLikeHtml(text: string): boolean {
   return /<[a-z][\s\S]*>/i.test(text);
 }
 
+export type RichBlocks =
+  | { kind: "html"; html: string }
+  | { kind: "paragraphs"; paragraphs: string[] };
+
+/**
+ * How to show a stored rich-text value: markup comes back already sanitized,
+ * and legacy plain text comes back as its paragraphs (split on blank lines),
+ * to be rendered as text and never injected.
+ */
+export function richBlocks(value: string): RichBlocks {
+  if (looksLikeHtml(value)) return { kind: "html", html: sanitizeRichText(value) };
+  return { kind: "paragraphs", paragraphs: value.split(/\n\s*\n/).filter(Boolean) };
+}
+
 // For short, plain-text teasers (card excerpts, line-clamped summaries) where
 // embedding block-level HTML would fight the clamp: strips tags and collapses
 // the block-boundary whitespace they implied.
