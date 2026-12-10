@@ -1,5 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { isAdmin } from "@/lib/admin-access";
 
 /**
  * Route guard for the admin area: only users with the `admin` role may enter.
@@ -12,13 +13,8 @@ export async function requireAdminRoute() {
     throw redirect({ to: "/auth", search: { next: undefined } });
   }
 
-  const { data: role, error: roleError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", userData.user.id)
-    .eq("role", "admin")
-    .maybeSingle();
-
-  if (roleError || !role) throw redirect({ to: "/" });
+  // A failed lookup keeps the user out, the same as not being an admin.
+  const admin = await isAdmin(supabase, userData.user.id).catch(() => false);
+  if (!admin) throw redirect({ to: "/" });
   return { isAdmin: true as const };
 }

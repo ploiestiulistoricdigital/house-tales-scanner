@@ -2,7 +2,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { checkIsAdmin, deleteBuilding } from "@/lib/buildings.functions";
+import { deleteBuilding } from "@/lib/buildings.functions";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import { Plus, Pencil, Trash2, Copy, ExternalLink, LogOut, FileDown } from "lucide-react";
 import { useState } from "react";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
@@ -14,35 +15,12 @@ export function AdminPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { t } = useI18n();
-  const checkAdmin = useServerFn(checkIsAdmin);
   const deleteFn = useServerFn(deleteBuilding);
   const [copied, setCopied] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  const { data: adminCheck, isLoading: checkingAdmin } = useQuery({
-    queryKey: ["is-admin"],
-    queryFn: async () => {
-      // Client-side role check: works on static/edge deployments where the
-      // authenticated server function may not receive the bearer token.
-      const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (userError || !userData.user) return { isAdmin: false };
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userData.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (error) throw error;
-      if (data) return { isAdmin: true };
-      // Fallback to the server function (may resolve roles the client can't read).
-      try {
-        return await checkAdmin();
-      } catch {
-        return { isAdmin: false };
-      }
-    },
-  });
+  const { data: adminCheck, isLoading: checkingAdmin } = useIsAdmin();
 
   const {
     data: buildings,

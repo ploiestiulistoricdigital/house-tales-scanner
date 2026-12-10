@@ -1,15 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertRateLimit } from "@/lib/rate-limit";
+import { isAdmin } from "@/lib/admin-access";
+import { requireAdmin } from "@/lib/require-admin";
 import { LOCATION_ERROR, normalizeLocation } from "@/lib/location";
 import {
   createBuilding as saveNewBuilding,
   supabaseBuildingStore,
   updateBuilding as saveBuildingChanges,
 } from "@/lib/building-save";
-import type { Database } from "@/integrations/supabase/types";
 
 const buildingInput = z.object({
   slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/, "lowercase letters, numbers, hyphens only"),
@@ -41,16 +40,6 @@ const buildingInput = z.object({
   architect_ids: z.array(z.string().uuid()).max(50).optional(),
 });
 
-async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: string }) {
-  const { data, error } = await ctx.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", ctx.userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Forbidden: admin role required");
-}
 
 
 // The admin form treats a Building whose Tags or Architects did not save as a failed save.
@@ -60,11 +49,9 @@ function throwIfRelationsFailed(failed: { tags?: string; architects?: string }) 
 }
 
 export const createBuilding = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "buildings" })])
   .inputValidator((d: z.infer<typeof buildingInput>) => buildingInput.parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { tag_ids, architect_ids, ...fields } = data;
     const { building, failed } = await saveNewBuilding(
@@ -76,13 +63,11 @@ export const createBuilding = createServerFn({ method: "POST" })
   });
 
 export const updateBuilding = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "buildings" })])
   .inputValidator((d: z.infer<typeof buildingInput> & { id: string }) =>
     z.object({ id: z.string().uuid() }).merge(buildingInput).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { id, tag_ids, architect_ids, ...rest } = data;
     const { building, failed } = await saveBuildingChanges(
@@ -95,11 +80,9 @@ export const updateBuilding = createServerFn({ method: "POST" })
   });
 
 export const deleteBuilding = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "buildings" })])
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("buildings").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -116,11 +99,9 @@ const imageInput = z.object({
 });
 
 export const addBuildingImage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "buildings" })])
   .inputValidator((d: z.infer<typeof imageInput>) => imageInput.parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("building_images")
@@ -139,11 +120,9 @@ const imageUpdateInput = z.object({
 });
 
 export const updateBuildingImage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "buildings" })])
   .inputValidator((d: z.infer<typeof imageUpdateInput>) => imageUpdateInput.parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { id, ...rest } = data;
     const { data: row, error } = await supabaseAdmin
@@ -157,11 +136,9 @@ export const updateBuildingImage = createServerFn({ method: "POST" })
   });
 
 export const deleteBuildingImage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "buildings" })])
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "buildings:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("building_images").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -171,13 +148,4 @@ export const deleteBuildingImage = createServerFn({ method: "POST" })
 
 export const checkIsAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    return { isAdmin: Boolean(data) };
-  });
+  .handler(async ({ context }) => ({ isAdmin: await isAdmin(context.supabase, context.userId) }));

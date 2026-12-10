@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { checkIsAdmin } from "@/lib/buildings.functions";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import { deleteAntitezaPair } from "@/lib/antiteza.functions";
 import { Plus, Pencil, Trash2, LogOut } from "lucide-react";
 import { useState } from "react";
@@ -13,30 +13,10 @@ export function AntitezaPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { t } = useI18n();
-  const checkAdmin = useServerFn(checkIsAdmin);
   const deleteFn = useServerFn(deleteAntitezaPair);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
-  const { data: adminCheck, isLoading: checkingAdmin } = useQuery({
-    queryKey: ["is-admin"],
-    queryFn: async () => {
-      const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (userError || !userData.user) return { isAdmin: false };
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userData.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (error) throw error;
-      if (data) return { isAdmin: true };
-      try {
-        return await checkAdmin();
-      } catch {
-        return { isAdmin: false };
-      }
-    },
-  });
+  const { data: adminCheck, isLoading: checkingAdmin } = useIsAdmin();
 
   const { data: pairs, isError: pairsError } = useQuery({
     queryKey: ["admin-antiteza-pairs"],

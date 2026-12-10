@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertRateLimit } from "@/lib/rate-limit";
-import type { Database } from "@/integrations/supabase/types";
+import { requireAdmin } from "@/lib/require-admin";
 
 const aboutContentInput = z.object({
   title: z.string().trim().max(200).default(""),
@@ -58,23 +55,11 @@ function sanitizeTeamMember<
   };
 }
 
-async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: string }) {
-  const { data, error } = await ctx.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", ctx.userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Forbidden: admin role required");
-}
 
 export const updateAboutContent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "about" })])
   .inputValidator((d: z.infer<typeof aboutContentInput>) => aboutContentInput.parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "about:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
     const payload = sanitizeAboutContent(data, sanitizeRichText);
@@ -89,11 +74,9 @@ export const updateAboutContent = createServerFn({ method: "POST" })
   });
 
 export const createTeamMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "about" })])
   .inputValidator((d: z.infer<typeof teamMemberInput>) => teamMemberInput.parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "about:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
     const payload = { ...sanitizeTeamMember(data, sanitizeRichText), photo_url: data.photo_url || null };
@@ -107,13 +90,11 @@ export const createTeamMember = createServerFn({ method: "POST" })
   });
 
 export const updateTeamMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "about" })])
   .inputValidator((d: z.infer<typeof teamMemberInput> & { id: string }) =>
     z.object({ id: z.string().uuid() }).merge(teamMemberInput).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "about:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sanitizeRichText } = await import("@/lib/rich-text");
     const { id, ...rest } = data;
@@ -129,11 +110,9 @@ export const updateTeamMember = createServerFn({ method: "POST" })
   });
 
 export const deleteTeamMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "about" })])
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "about:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("team_members").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -141,13 +120,11 @@ export const deleteTeamMember = createServerFn({ method: "POST" })
   });
 
 export const reorderTeamMembers = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAdmin({ entity: "about" })])
   .inputValidator((d: { ids: string[] }) =>
     z.object({ ids: z.array(z.string().uuid()).min(1).max(200) }).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    await assertRateLimit(context.userId, "about:mutate", 60, 300);
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const results = await Promise.all(
       data.ids.map((id, index) =>
