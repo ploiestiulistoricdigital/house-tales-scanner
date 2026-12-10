@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/require-admin";
+import { imageUrl } from "@/lib/image-url";
 import { RICH_FIELDS } from "@/lib/rich-fields";
 import { sanitizeRichFields } from "@/lib/rich-text";
 
@@ -11,7 +12,7 @@ const istoriaContentInput = z.object({
   description: z.string().max(200000).default(""),
   description_en: z.string().max(200000).optional().nullable(),
   description_fr: z.string().max(200000).optional().nullable(),
-  images: z.array(z.string().url().max(2000)).max(50).default([]),
+  images: z.array(imageUrl).max(50).default([]),
 });
 
 

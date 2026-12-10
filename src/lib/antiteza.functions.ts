@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/require-admin";
+import { imageUrl } from "@/lib/image-url";
 
 const antitezaPairInput = z.object({
-  before_image_url: z.string().url().max(2000),
-  after_image_url: z.string().url().max(2000),
+  before_image_url: imageUrl,
+  after_image_url: imageUrl,
   before_caption: z.string().max(300).optional().nullable(),
   before_caption_en: z.string().max(300).optional().nullable(),
   before_caption_fr: z.string().max(300).optional().nullable(),

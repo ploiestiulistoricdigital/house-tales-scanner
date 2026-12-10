@@ -1,7 +1,8 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { authorizeAdmin, isToolFailure } from "../admin";
-import { locationInput, safeImageUrl } from "./validation";
+import { imageUrl } from "../../image-url";
+import { locationInput } from "./validation";
 import { findTagIds, tagsInput } from "./tag-helpers";
 import { architectsInput, findArchitectIds } from "./architect-helpers";
 import { supabaseBuildingStore, updateBuilding } from "../../building-save";
@@ -19,7 +20,7 @@ export default defineTool({
     short_description: z.string().max(500).optional(),
     history: z.string().max(50000).optional(),
     year_built: z.string().max(50).optional(),
-    cover_image_url: safeImageUrl.optional(),
+    cover_image_url: imageUrl.optional(),
     tags: tagsInput,
     architects: architectsInput,
   },

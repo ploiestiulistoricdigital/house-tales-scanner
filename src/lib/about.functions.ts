@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/require-admin";
+import { imageUrlOrEmpty } from "@/lib/image-url";
 import { RICH_FIELDS } from "@/lib/rich-fields";
 import { sanitizeRichFields } from "@/lib/rich-text";
 
@@ -20,7 +21,7 @@ const teamMemberInput = z.object({
   role: z.string().max(3000).optional().nullable(),
   role_en: z.string().max(3000).optional().nullable(),
   role_fr: z.string().max(3000).optional().nullable(),
-  photo_url: z.string().url().max(2000).optional().nullable().or(z.literal("")),
+  photo_url: imageUrlOrEmpty.optional().nullable(),
   sort_order: z.number().int().min(0).max(9999).default(0),
 });
 
