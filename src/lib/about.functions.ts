@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/require-admin";
+import { RICH_FIELDS } from "@/lib/rich-fields";
+import { sanitizeRichFields } from "@/lib/rich-text";
 
 const aboutContentInput = z.object({
   title: z.string().trim().max(200).default(""),
@@ -22,47 +24,12 @@ const teamMemberInput = z.object({
   sort_order: z.number().int().min(0).max(9999).default(0),
 });
 
-function sanitizeAboutContent<T extends { description: string; description_en?: string | null; description_fr?: string | null }>(
-  data: T,
-  sanitize: (html: string) => string,
-): T {
-  return {
-    ...data,
-    description: sanitize(data.description),
-    description_en: data.description_en != null ? sanitize(data.description_en) : data.description_en,
-    description_fr: data.description_fr != null ? sanitize(data.description_fr) : data.description_fr,
-  };
-}
-
-function sanitizeTeamMember<
-  T extends {
-    name: string;
-    name_en?: string | null;
-    name_fr?: string | null;
-    role?: string | null;
-    role_en?: string | null;
-    role_fr?: string | null;
-  },
->(data: T, sanitize: (html: string) => string): T {
-  return {
-    ...data,
-    name: sanitize(data.name),
-    name_en: data.name_en != null ? sanitize(data.name_en) : data.name_en,
-    name_fr: data.name_fr != null ? sanitize(data.name_fr) : data.name_fr,
-    role: data.role != null ? sanitize(data.role) : data.role,
-    role_en: data.role_en != null ? sanitize(data.role_en) : data.role_en,
-    role_fr: data.role_fr != null ? sanitize(data.role_fr) : data.role_fr,
-  };
-}
-
-
 export const updateAboutContent = createServerFn({ method: "POST" })
   .middleware([requireAdmin({ entity: "about" })])
   .inputValidator((d: z.infer<typeof aboutContentInput>) => aboutContentInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
-    const payload = sanitizeAboutContent(data, sanitizeRichText);
+    const payload = sanitizeRichFields(data, RICH_FIELDS.about_content);
     const { data: row, error } = await supabaseAdmin
       .from("about_content")
       .update(payload)
@@ -78,8 +45,7 @@ export const createTeamMember = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof teamMemberInput>) => teamMemberInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
-    const payload = { ...sanitizeTeamMember(data, sanitizeRichText), photo_url: data.photo_url || null };
+    const payload = { ...sanitizeRichFields(data, RICH_FIELDS.team_member), photo_url: data.photo_url || null };
     const { data: row, error } = await supabaseAdmin
       .from("team_members")
       .insert(payload)
@@ -96,9 +62,8 @@ export const updateTeamMember = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
     const { id, ...rest } = data;
-    const payload = { ...sanitizeTeamMember(rest, sanitizeRichText), photo_url: rest.photo_url || null };
+    const payload = { ...sanitizeRichFields(rest, RICH_FIELDS.team_member), photo_url: rest.photo_url || null };
     const { data: row, error } = await supabaseAdmin
       .from("team_members")
       .update(payload)

@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/require-admin";
+import { RICH_FIELDS } from "@/lib/rich-fields";
+import { sanitizeRichFields } from "@/lib/rich-text";
 
 const istoriaContentInput = z.object({
   title: z.string().trim().max(200).default(""),
@@ -18,14 +20,8 @@ export const updateIstoriaContent = createServerFn({ method: "POST" })
   .inputValidator((d: z.input<typeof istoriaContentInput>) => istoriaContentInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sanitizeRichText } = await import("@/lib/rich-text");
     const { images, ...rest } = data;
-    const payload = {
-      ...rest,
-      description: sanitizeRichText(rest.description),
-      description_en: rest.description_en != null ? sanitizeRichText(rest.description_en) : rest.description_en,
-      description_fr: rest.description_fr != null ? sanitizeRichText(rest.description_fr) : rest.description_fr,
-    };
+    const payload = sanitizeRichFields(rest, RICH_FIELDS.istoria);
     const { data: row, error } = await supabaseAdmin
       .from("istoria_content")
       .update(payload)

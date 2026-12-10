@@ -7,6 +7,7 @@ import { RichTextEditor } from "@/components/RichTextEditor";
 import { useI18n } from "@/lib/i18n";
 import { useTranslateField } from "@/lib/use-translate-field";
 import { SLUG_RE, slugify } from "@/lib/slug";
+import { RICH_FIELDS, isRichField } from "@/lib/rich-fields";
 import { toEditableHtml } from "@/lib/rich-text";
 
 export const HERITAGE_CATEGORIES = [
@@ -45,7 +46,6 @@ export type HeritageItemFormValues = {
 type TranslatableField = "title" | "description";
 type FormLang = "ro" | "en" | "fr";
 const FORM_LANGS: FormLang[] = ["ro", "en", "fr"];
-const RICH_TEXT_FIELDS: TranslatableField[] = ["description"];
 
 function fieldKey(field: TranslatableField, lang: FormLang): keyof HeritageItemFormValues {
   if (lang === "ro") return field;
@@ -101,7 +101,7 @@ export function HeritageItemForm({
   const { translateField, fillLanguage } = useTranslateField();
 
   async function handleFillLang(target: "fr" | "en") {
-    const fields = (["title", "description"] as TranslatableField[]).map((name) => ({ name, rich: RICH_TEXT_FIELDS.includes(name) }));
+    const fields = (["title", "description"] as TranslatableField[]).map((name) => ({ name, rich: isRichField(RICH_FIELDS.heritage_item, name) }));
     const setBusy = target === "fr" ? setFillingFr : setFillingEn;
     setBusy(true);
     try {
@@ -136,7 +136,7 @@ export function HeritageItemForm({
     }
     setTranslating({ field, source, target });
     try {
-      const translated = await translateField(text, target, { rich: RICH_TEXT_FIELDS.includes(field) });
+      const translated = await translateField(text, target, { rich: isRichField(RICH_FIELDS.heritage_item, field) });
       setV((p) => ({ ...p, [destKey]: translated }));
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));

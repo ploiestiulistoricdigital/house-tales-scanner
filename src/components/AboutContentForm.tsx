@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { useTranslateField } from "@/lib/use-translate-field";
 import { ImageGalleryField } from "@/components/ImageGalleryField";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import { RICH_FIELDS, isRichField } from "@/lib/rich-fields";
 import { toEditableHtml } from "@/lib/rich-text";
 
 export type AboutContentFormValues = {
@@ -63,7 +64,7 @@ export function AboutContentForm({
     }
     setTranslating({ field, lang: target });
     try {
-      const translated = await translateField(source, target, { rich: field === "description" });
+      const translated = await translateField(source, target, { rich: isRichField(RICH_FIELDS.about_content, field) });
       set(fieldKey(field, target), translated);
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));

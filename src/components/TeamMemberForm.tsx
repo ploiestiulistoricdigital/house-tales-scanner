@@ -5,6 +5,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { useI18n } from "@/lib/i18n";
 import { useTranslateField } from "@/lib/use-translate-field";
+import { RICH_FIELDS, isRichField } from "@/lib/rich-fields";
 import { toEditableHtml } from "@/lib/rich-text";
 
 export type TeamMemberFormValues = {
@@ -80,7 +81,7 @@ export function TeamMemberForm({
     }
     setTranslating({ field, target });
     try {
-      const translated = await translateValue(source, target, { rich: true });
+      const translated = await translateValue(source, target, { rich: isRichField(RICH_FIELDS.team_member, field) });
       set(fieldKey(field, target), translated);
     } catch (e: any) {
       toast.error(e?.message ?? t("translate.error"));

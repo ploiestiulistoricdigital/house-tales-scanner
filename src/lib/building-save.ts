@@ -6,7 +6,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../integrations/supabase/types";
 import { approximateLocationPatch, lookupPoint } from "./geocode";
 import { LOCATION_ERROR, normalizeLocation } from "./location";
-import { sanitizeRichText } from "./rich-text";
+import { RICH_FIELDS } from "./rich-fields";
+import { sanitizeRichFields } from "./rich-text";
 import { PUBLIC_SITE_URL } from "./site-url";
 
 type BuildingInsert = Database["public"]["Tables"]["buildings"]["Insert"];
@@ -67,18 +68,13 @@ export function qrUrlFor(slug: string) {
   )}`;
 }
 
-const HISTORY = ["history", "history_en", "history_fr"] as const;
-
 /** The columns to write for the fields given, with the rules applied. */
 function columnsFor(fields: Partial<BuildingFields>): Partial<BuildingInsert> {
-  const columns: Partial<BuildingInsert> = {};
+  const given: Partial<BuildingInsert> = {};
   for (const [key, value] of Object.entries(fields)) {
-    if (value !== undefined) (columns as Record<string, unknown>)[key] = value;
+    if (value !== undefined) (given as Record<string, unknown>)[key] = value;
   }
-  for (const key of HISTORY) {
-    const html = columns[key];
-    if (html != null) columns[key] = sanitizeRichText(html);
-  }
+  const columns = sanitizeRichFields(given, RICH_FIELDS.building);
   if ("cover_image_url" in columns) columns.cover_image_url = columns.cover_image_url || null;
   if (fields.location !== undefined) {
     const location = fields.location === null ? null : normalizeLocation(fields.location);
