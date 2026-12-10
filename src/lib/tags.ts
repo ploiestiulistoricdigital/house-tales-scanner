@@ -2,8 +2,9 @@
 
 export type Tag = { id: string; name: string; name_en: string | null; name_fr: string | null };
 
-/** Columns to select for a Tag. */
-export const TAG_COLUMNS = "id, name, name_en, name_fr";
+import { matchNames } from "./building-relations";
+
+export { TAG_COLUMNS } from "./building-relations";
 
 export function tagName(tag: Tag, lang: string): string {
   const translated = lang === "en" ? tag.name_en : lang === "fr" ? tag.name_fr : null;
@@ -27,24 +28,7 @@ export function filterByTag<B extends { tags: Tag[] }>(
   return buildings.filter((b) => b.tags.some((t) => t.id === tagId));
 }
 
-/** Matches Romanian tag names, ignoring case, to existing tags. */
-export function resolveTagNames(
-  names: string[],
-  tags: Tag[],
-): { ids: string[]; unknown: string[] } {
-  const key = (s: string) => s.normalize("NFC").trim().toLocaleLowerCase("ro");
-  const idByName = new Map(tags.map((t) => [key(t.name), t.id]));
-  const ids = new Set<string>();
-  const unknown: string[] = [];
-  for (const name of names) {
-    const id = idByName.get(key(name));
-    if (id) ids.add(id);
-    else unknown.push(name);
-  }
-  return { ids: [...ids], unknown };
-}
-
-/** Flattens the `building_tags(tags(...))` embed returned by Supabase. */
-export function embeddedTags(rows: { tags: Tag | null }[] | null | undefined): Tag[] {
-  return (rows ?? []).flatMap((row) => (row.tags ? [row.tags] : []));
+/** Matches Tag names to existing Tags, ignoring case; see `matchNames`. */
+export function resolveTagNames(names: string[], tags: Tag[]) {
+  return matchNames(names, tags);
 }

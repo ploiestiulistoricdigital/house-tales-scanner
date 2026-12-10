@@ -2,7 +2,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  embeddedTags,
   filterByTag,
   resolveTagNames,
   sortTags,
@@ -77,6 +76,7 @@ test("resolveTagNames matches Romanian names ignoring case and surrounding space
   assert.deepEqual(resolveTagNames(["  muzeu ", "BISERICĂ"], [muzeu, biserica]), {
     ids: ["1", "2"],
     unknown: [],
+    ambiguous: [],
   });
 });
 
@@ -84,6 +84,7 @@ test("resolveTagNames reports names that are not existing tags", () => {
   assert.deepEqual(resolveTagNames(["Muzeu", "Castel", "Museum"], [muzeu]), {
     ids: ["1"],
     unknown: ["Castel", "Museum"],
+    ambiguous: [],
   });
 });
 
@@ -91,7 +92,21 @@ test("resolveTagNames does not repeat a tag", () => {
   assert.deepEqual(resolveTagNames(["Muzeu", "muzeu"], [muzeu]).ids, ["1"]);
 });
 
-test("embeddedTags unwraps the join rows and skips empty ones", () => {
-  assert.deepEqual(embeddedTags([{ tags: muzeu }, { tags: null }]), [muzeu]);
-  assert.deepEqual(embeddedTags(null), []);
+import { findTagIds } from "../src/lib/mcp/tools/tag-helpers.ts";
+
+const fakeTags = (data: Tag[]) =>
+  ({ from: () => ({ select: async () => ({ data, error: null }) }) }) as never;
+
+test("findTagIds matches a name written without diacritics", async () => {
+  const gradina: Tag = { id: "9", name: "Grădină", name_en: null, name_fr: null };
+  assert.deepEqual(await findTagIds(fakeTags([gradina]), ["Gradina"]), { ids: ["9"] });
+});
+
+test("findTagIds reports an ambiguous name instead of guessing", async () => {
+  const tags: Tag[] = [
+    { id: "1", name: "Casă", name_en: null, name_fr: null },
+    { id: "2", name: "Cásă", name_en: null, name_fr: null },
+  ];
+  const found = await findTagIds(fakeTags(tags), ["Casa"]);
+  assert.ok("error" in found && /ambiguu/.test(found.error));
 });

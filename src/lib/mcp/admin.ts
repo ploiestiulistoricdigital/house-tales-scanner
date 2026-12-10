@@ -16,7 +16,7 @@ const fail = (text: string) => ({
 });
 export type ToolFailure = ReturnType<typeof fail>;
 
-function clientFor(token: string): SupabaseClient<Database> {
+export function clientFor(token: string): SupabaseClient<Database> {
   return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },

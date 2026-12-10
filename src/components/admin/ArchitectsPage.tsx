@@ -64,7 +64,7 @@ export function ArchitectsPage() {
   function refresh() {
     qc.invalidateQueries({ queryKey: ["admin-architects"] });
     qc.removeQueries({ queryKey: ["architects"] });
-    qc.removeQueries({ queryKey: ["building-architects"] });
+    qc.removeQueries({ queryKey: ["building"] });
   }
 
   function reset() {

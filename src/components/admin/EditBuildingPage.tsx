@@ -13,6 +13,12 @@ import {
   deleteBuildingImage,
 } from "@/lib/buildings.functions";
 import { translateText } from "@/lib/translate.functions";
+import {
+  ARCHITECT_IDS_EMBED,
+  TAG_IDS_EMBED,
+  architectIds,
+  tagIds,
+} from "@/lib/building-relations";
 import { useI18n } from "@/lib/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "sonner";
@@ -41,37 +47,31 @@ export function EditBuildingPage({ id }: { id: string }) {
   const [savingImg, setSavingImg] = useState(false);
   const [translatingEdit, setTranslatingEdit] = useState<null | "en" | "fr">(null);
 
-  const { data: building, isLoading } = useQuery({
+  // The form copies its initial values once, so it must not render before the
+  // Building and its Tags and Architects have all arrived: saving with a
+  // not-yet-loaded list would remove them.
+  const {
+    data: loaded,
+    isLoading,
+    isError: loadError,
+  } = useQuery({
     queryKey: ["building", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("buildings").select("*").eq("id", id).single();
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  // The form copies its initial values once, so it must not render before these
-  // arrive: saving with a not-yet-loaded list would remove the building's tags.
-  const { data: tagIds, isError: tagsError } = useQuery({
-    queryKey: ["building-tags", id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("building_tags").select("tag_id").eq("building_id", id);
-      if (error) throw error;
-      return data.map((row) => row.tag_id);
-    },
-  });
-
-  const { data: architectIds, isError: architectsError } = useQuery({
-    queryKey: ["building-architects", id],
-    queryFn: async () => {
       const { data, error } = await supabase
-        .from("building_architects")
-        .select("architect_id")
-        .eq("building_id", id);
+        .from("buildings")
+        .select(`*, ${TAG_IDS_EMBED}, ${ARCHITECT_IDS_EMBED}` as const)
+        .eq("id", id)
+        .single();
       if (error) throw error;
-      return data.map((row) => row.architect_id);
+      const { building_tags, building_architects, ...building } = data;
+      return {
+        building,
+        tagIds: tagIds(building_tags),
+        architectIds: architectIds(building_architects),
+      };
     },
   });
+  const building = loaded?.building;
 
   const { data: images } = useQuery({
     queryKey: ["building-images", id],
@@ -113,10 +113,8 @@ export function EditBuildingPage({ id }: { id: string }) {
           architect_ids: v.architect_ids,
         },
       });
-      qc.invalidateQueries({ queryKey: ["building", id] });
       qc.invalidateQueries({ queryKey: ["admin-buildings"] });
-      qc.removeQueries({ queryKey: ["building-tags", id] });
-      qc.removeQueries({ queryKey: ["building-architects", id] });
+      qc.removeQueries({ queryKey: ["building", id] });
       qc.invalidateQueries({ queryKey: ["admin-architects"] });
       qc.invalidateQueries({ queryKey: ["admin-tags"] });
       navigate({ to: "/admin" });
@@ -225,11 +223,11 @@ export function EditBuildingPage({ id }: { id: string }) {
 
 
 
-  if (tagsError || architectsError) {
+  if (loadError) {
     return <div className="p-8 text-destructive">{t("tags.admin.error")}</div>;
   }
 
-  if (isLoading || !building || !tagIds || !architectIds) {
+  if (isLoading || !loaded || !building) {
     return <div className="p-8 text-muted-foreground">{t("admin.loading")}</div>;
   }
 
@@ -263,8 +261,8 @@ export function EditBuildingPage({ id }: { id: string }) {
             history_en: building.history_en ?? "",
             history_fr: building.history_fr ?? "",
             cover_image_url: building.cover_image_url ?? "",
-            tag_ids: tagIds,
-            architect_ids: architectIds,
+            tag_ids: loaded.tagIds,
+            architect_ids: loaded.architectIds,
           }}
           submitLabel={t("form.save")}
           onSubmit={onSubmit}

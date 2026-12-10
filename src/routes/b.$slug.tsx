@@ -8,8 +8,9 @@ import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { looksLikeHtml, sanitizeRichText } from "@/lib/rich-text";
 import { TagChips } from "@/components/TagChips";
-import { embeddedTags, TAG_COLUMNS, type Tag } from "@/lib/tags";
-import { ARCHITECT_COLUMNS, embeddedArchitects, type Architect } from "@/lib/architects";
+import type { Tag } from "@/lib/tags";
+import type { Architect } from "@/lib/architects";
+import { architectEmbed, flattenArchitects, flattenTags, TAG_EMBED } from "@/lib/building-relations";
 
 type Building = {
   id: string;
@@ -57,7 +58,7 @@ async function loadBuilding(
   const { data, error } = await supabase
     .from("buildings")
     .select(
-      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, year_built, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order), building_tags(tags(${TAG_COLUMNS})), building_architects(architects(${ARCHITECT_COLUMNS}, building_architects(count)))` as const,
+      `id, slug, name, name_en, name_fr, address, address_en, address_fr, location, year_built, short_description, short_description_en, short_description_fr, history, history_en, history_fr, cover_image_url, building_images(id, image_url, caption, caption_en, caption_fr, sort_order), ${TAG_EMBED}, ${architectEmbed("building_architects(count)")}` as const,
     )
     .eq("slug", slug)
     .order("sort_order", { referencedTable: "building_images" })
@@ -68,8 +69,8 @@ async function loadBuilding(
   return {
     building: building as Building,
     images: (building_images ?? []) as Img[],
-    tags: embeddedTags(building_tags),
-    architects: embeddedArchitects(building_architects).map(({ building_architects: n, ...a }) => ({
+    tags: flattenTags(building_tags),
+    architects: flattenArchitects(building_architects).map(({ building_architects: n, ...a }) => ({
       ...a,
       hasTrail: (n[0]?.count ?? 0) >= 2,
     })),

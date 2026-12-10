@@ -10,12 +10,6 @@ export const architectsInput = z
     "Numele unor arhitecți existenți (vezi `list_architects`). Lipsă: arhitecții rămân neschimbați; listă goală: sunt eliminați toți.",
   );
 
-export function embeddedArchitectNames(rows: unknown): string[] {
-  return ((rows ?? []) as { architects: { name: string } | null }[])
-    .flatMap((row) => (row.architects ? [row.architects.name] : []))
-    .sort((a, b) => a.localeCompare(b, "ro"));
-}
-
 /** `ids` is undefined when no architects were given. */
 export async function findArchitectIds(
   supabase: SupabaseClient,
@@ -24,8 +18,12 @@ export async function findArchitectIds(
   if (!names) return {};
   const { data, error } = await supabase.from("architects").select(ARCHITECT_COLUMNS);
   if (error) return { error: error.message };
-  const { ids, unknown } = resolveArchitectNames(names, data);
+  const { ids, unknown, ambiguous } = resolveArchitectNames(names, data);
   if (unknown.length)
     return { error: `Arhitecți inexistenți: ${unknown.join(", ")}. Folosește list_architects.` };
+  if (ambiguous.length)
+    return {
+      error: `Nume ambiguu pentru arhitecți: ${ambiguous.join(", ")}. Folosește numele exact din list_architects.`,
+    };
   return { ids };
 }

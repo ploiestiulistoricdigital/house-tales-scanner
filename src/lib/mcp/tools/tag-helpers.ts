@@ -10,12 +10,6 @@ export const tagsInput = z
     "Numele în română ale unor etichete existente (vezi `list_tags`). Lipsă: etichetele rămân neschimbate; listă goală: sunt eliminate toate.",
   );
 
-export function embeddedTagNames(rows: unknown): string[] {
-  return ((rows ?? []) as { tags: { name: string } | null }[])
-    .flatMap((row) => (row.tags ? [row.tags.name] : []))
-    .sort((a, b) => a.localeCompare(b, "ro"));
-}
-
 /** `ids` is undefined when no tags were given. */
 export async function findTagIds(
   supabase: SupabaseClient,
@@ -24,8 +18,10 @@ export async function findTagIds(
   if (!names) return {};
   const { data, error } = await supabase.from("tags").select(TAG_COLUMNS);
   if (error) return { error: error.message };
-  const { ids, unknown } = resolveTagNames(names, data);
+  const { ids, unknown, ambiguous } = resolveTagNames(names, data);
   if (unknown.length)
     return { error: `Etichete inexistente: ${unknown.join(", ")}. Folosește list_tags.` };
+  if (ambiguous.length)
+    return { error: `Nume ambiguu pentru etichete: ${ambiguous.join(", ")}. Folosește numele exact din list_tags.` };
   return { ids };
 }
