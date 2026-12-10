@@ -1,16 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { ArrowLeft } from "lucide-react";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { AtomLogo } from "@/components/AtomLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/cookie-policy")({
-  head: () => ({
-    meta: [
-      { title: "Politica de cookie-uri — Ploieștiul Istoric Digital" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ title: "Politica de cookie-uri", noindex: true }),
   component: CookiePolicyPage,
 });
 

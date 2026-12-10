@@ -126,26 +126,6 @@ const MEDIA_PARTNERS = [
 
 export const Route = createFileRoute("/")({
   loader: () => loadHomeData(),
-  head: () => ({
-    meta: [
-      { title: "Ploieștiul Istoric Digital — Memoria orașului în spațiul digital" },
-      {
-        name: "description",
-        content:
-          "Descoperă istoria Ploieștiului prin clădiri, oameni, hărți și documente, într-o călătorie digitală prin trecutul unui oraș cu o moștenire remarcabilă.",
-      },
-      {
-        property: "og:title",
-        content: "Ploieștiul Istoric Digital — Memoria orașului în spațiul digital",
-      },
-      {
-        property: "og:description",
-        content:
-          "Descoperă istoria Ploieștiului prin clădiri, oameni, hărți și documente, într-o călătorie digitală prin trecutul unui oraș cu o moștenire remarcabilă.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-  }),
   component: Home,
 });
 

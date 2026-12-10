@@ -1,17 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { HeritageListPage, fetchHeritageItems } from "@/components/HeritageListPage";
 
 export const Route = createFileRoute("/arhiva")({
   loader: () => fetchHeritageItems("documente_arhiva"),
-  head: () => ({
-    meta: [
-      { title: "Arhivă — Ploieștiul Istoric Digital" },
-      {
-        name: "description",
-        content: "Fotografii, hărți și documente originale din arhiva Ploieștiului.",
-      },
-    ],
-  }),
+  head: () => pageHead({ title: "Arhivă", description: "Fotografii, hărți și documente originale din arhiva Ploieștiului." }),
   component: ArhivaPage,
 });
 

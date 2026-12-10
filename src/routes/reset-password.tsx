@@ -1,27 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({
-    meta: [
-      { title: "Setează o parolă nouă — Ploieștiul Istoric Digital" },
-      {
-        name: "description",
-        content:
-          "Setează o parolă nouă pentru contul de administrare al platformei Ploieștiul Istoric Digital.",
-      },
-      { property: "og:title", content: "Setează o parolă nouă — Ploieștiul Istoric Digital" },
-      {
-        property: "og:description",
-        content: "Finalizează resetarea parolei pentru contul de administrare.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ title: "Setează o parolă nouă", description: "Setează o parolă nouă pentru contul de administrare al platformei Ploieștiul Istoric Digital.", noindex: true }),
   component: ResetPasswordPage,
 });
 

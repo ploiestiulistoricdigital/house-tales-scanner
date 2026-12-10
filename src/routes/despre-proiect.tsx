@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,12 +48,7 @@ async function loadAboutPage(): Promise<{ content: AboutContent | null; team: Te
 
 export const Route = createFileRoute("/despre-proiect")({
   loader: () => loadAboutPage(),
-  head: () => ({
-    meta: [
-      { title: "Despre proiect — Ploieștiul Istoric Digital" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ title: "Despre proiect", noindex: true }),
   component: DespreProiect,
 });
 

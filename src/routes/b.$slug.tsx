@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, MapPin, Calendar, User } from "lucide-react";
 import { useState } from "react";
@@ -40,25 +41,15 @@ async function loadBuilding(slug: string) {
 export const Route = createFileRoute("/b/$slug")({
   loader: ({ params }) => loadBuilding(params.slug),
   head: ({ loaderData }) => {
-    if (!loaderData) {
-      return { meta: [{ title: "Clădirea nu a fost găsită" }, { name: "robots", content: "noindex" }] };
-    }
+    if (!loaderData) return pageHead({ title: "Clădirea nu a fost găsită", noindex: true });
     const { building } = loaderData;
-    const desc = building.short_description ?? `Descoperă istoria clădirii ${building.name}.`;
     return {
-      meta: [
-        { title: `${building.name} — Ploieștiul Istoric Digital` },
-        { name: "description", content: desc },
-        { property: "og:title", content: building.name },
-        { property: "og:description", content: desc },
-        { property: "og:type", content: "article" },
-        ...(building.cover_image_url
-          ? [
-              { property: "og:image", content: building.cover_image_url },
-              { name: "twitter:image", content: building.cover_image_url },
-            ]
-          : []),
-      ],
+      ...pageHead({
+        title: building.name,
+        description: building.short_description ?? `Descoperă istoria clădirii ${building.name}.`,
+        image: building.cover_image_url,
+        type: "article",
+      }),
       links: building.cover_image_url
         ? [{ rel: "preload", as: "image", href: building.cover_image_url }]
         : [],

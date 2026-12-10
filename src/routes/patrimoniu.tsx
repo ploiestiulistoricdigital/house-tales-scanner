@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { supabase } from "@/integrations/supabase/client";
 import { MapPin, Landmark, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -40,23 +41,7 @@ async function fetchBuildings() {
 
 export const Route = createFileRoute("/patrimoniu")({
   loader: () => fetchBuildings(),
-  head: () => ({
-    meta: [
-      { title: "Patrimoniu — Ploieștiul Istoric Digital" },
-      {
-        name: "description",
-        content:
-          "Scanează un cod QR de pe o clădire sau răsfoiește arhiva pentru a descoperi istoria clădirilor istorice din Ploiești.",
-      },
-      { property: "og:title", content: "Patrimoniu — Ploieștiul Istoric Digital" },
-      {
-        property: "og:description",
-        content:
-          "Scanează un cod QR de pe o clădire sau răsfoiește arhiva pentru a descoperi istoria clădirilor istorice din Ploiești.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-  }),
+  head: () => pageHead({ title: "Patrimoniu", description: "Scanează un cod QR de pe o clădire sau răsfoiește arhiva pentru a descoperi istoria clădirilor istorice din Ploiești." }),
   validateSearch: zodValidator(searchSchema),
   component: Patrimoniu,
 });

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/page-head";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Mail, Paperclip, X } from "lucide-react";
@@ -10,21 +11,7 @@ import { AtomLogo } from "@/components/AtomLogo";
 import { sendContactMessage } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Ploieștiul Istoric Digital" },
-      {
-        name: "description",
-        content: "Ai o întrebare, o sugestie sau informații despre o clădire istorică? Contactează echipa Ploieștiul Istoric Digital.",
-      },
-      { property: "og:title", content: "Contact — Ploieștiul Istoric Digital" },
-      {
-        property: "og:description",
-        content: "Ai o întrebare, o sugestie sau informații despre o clădire istorică? Contactează echipa Ploieștiul Istoric Digital.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-  }),
+  head: () => pageHead({ title: "Contact", description: "Ai o întrebare, o sugestie sau informații despre o clădire istorică? Contactează echipa Ploieștiul Istoric Digital." }),
   component: Contact,
 });
 
