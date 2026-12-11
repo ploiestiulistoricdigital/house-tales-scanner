@@ -15,7 +15,6 @@ import { Route as PersonalitatiRouteImport } from './routes/personalitati'
 import { Route as PatrimoniuRouteImport } from './routes/patrimoniu'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as IstoriaPloiestiuluiRouteImport } from './routes/istoria-ploiestiului'
-import { Route as HartiRouteImport } from './routes/harti'
 import { Route as DespreProiectRouteImport } from './routes/despre-proiect'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -75,11 +74,6 @@ const McpRoute = McpRouteImport.update({
 const IstoriaPloiestiuluiRoute = IstoriaPloiestiuluiRouteImport.update({
   id: '/istoria-ploiestiului',
   path: '/istoria-ploiestiului',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HartiRoute = HartiRouteImport.update({
-  id: '/harti',
-  path: '/harti',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DespreProiectRoute = DespreProiectRouteImport.update({
@@ -257,7 +251,6 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/despre-proiect': typeof DespreProiectRoute
-  '/harti': typeof HartiRoute
   '/istoria-ploiestiului': typeof IstoriaPloiestiuluiRoute
   '/mcp': typeof McpRoute
   '/patrimoniu': typeof PatrimoniuRoute
@@ -295,7 +288,6 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/despre-proiect': typeof DespreProiectRoute
-  '/harti': typeof HartiRoute
   '/istoria-ploiestiului': typeof IstoriaPloiestiuluiRoute
   '/mcp': typeof McpRoute
   '/patrimoniu': typeof PatrimoniuRoute
@@ -335,7 +327,6 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/despre-proiect': typeof DespreProiectRoute
-  '/harti': typeof HartiRoute
   '/istoria-ploiestiului': typeof IstoriaPloiestiuluiRoute
   '/mcp': typeof McpRoute
   '/patrimoniu': typeof PatrimoniuRoute
@@ -375,7 +366,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookie-policy'
     | '/despre-proiect'
-    | '/harti'
     | '/istoria-ploiestiului'
     | '/mcp'
     | '/patrimoniu'
@@ -413,7 +403,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookie-policy'
     | '/despre-proiect'
-    | '/harti'
     | '/istoria-ploiestiului'
     | '/mcp'
     | '/patrimoniu'
@@ -452,7 +441,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookie-policy'
     | '/despre-proiect'
-    | '/harti'
     | '/istoria-ploiestiului'
     | '/mcp'
     | '/patrimoniu'
@@ -492,7 +480,6 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
   DespreProiectRoute: typeof DespreProiectRoute
-  HartiRoute: typeof HartiRoute
   IstoriaPloiestiuluiRoute: typeof IstoriaPloiestiuluiRoute
   McpRoute: typeof McpRoute
   PatrimoniuRoute: typeof PatrimoniuRoute
@@ -549,13 +536,6 @@ declare module '@tanstack/react-router' {
       path: '/istoria-ploiestiului'
       fullPath: '/istoria-ploiestiului'
       preLoaderRoute: typeof IstoriaPloiestiuluiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/harti': {
-      id: '/harti'
-      path: '/harti'
-      fullPath: '/harti'
-      preLoaderRoute: typeof HartiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/despre-proiect': {
@@ -828,7 +808,6 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookiePolicyRoute: CookiePolicyRoute,
   DespreProiectRoute: DespreProiectRoute,
-  HartiRoute: HartiRoute,
   IstoriaPloiestiuluiRoute: IstoriaPloiestiuluiRoute,
   McpRoute: McpRoute,
   PatrimoniuRoute: PatrimoniuRoute,
